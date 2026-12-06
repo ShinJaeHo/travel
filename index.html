@@ -425,8 +425,13 @@
 
     #map {
       width: 100%;
-      height: 430px;
+      height: calc(100vh - 205px);
+      min-height: 500px;
       z-index: 1;
+    }
+
+    @media (max-width: 980px) {
+      #map { height: 410px !important; min-height: 410px; }
     }
 
     .map-legend {
@@ -458,18 +463,74 @@
       vertical-align: middle;
     }
 
-    /* 상세 정보 패널 */
-    .detail-drawer {
-      background: var(--surface);
-      border-radius: var(--radius);
-      border: 2px solid #2563eb;
-      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.14);
-      padding: 18px 20px;
-      transition: background-color 0.2s ease;
+    /* 상세 정보 플로팅 오버레이 (스크롤 점프 없이 현재 화면 위에 바로 표시) */
+    .detail-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
     }
 
-    .detail-drawer.flash {
-      background: #eff6ff;
+    .detail-backdrop.open {
+      display: flex;
+      animation: backdropFade 0.16s ease;
+    }
+
+    @keyframes backdropFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .detail-drawer {
+      position: relative;
+      background: var(--surface);
+      border-radius: 14px;
+      border: 2px solid #2563eb;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+      padding: 20px 22px;
+      width: min(840px, 100%);
+      max-height: 85vh;
+      overflow-y: auto;
+      animation: modalPop 0.18s ease;
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-close-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .modal-close-btn:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .modal-header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
     }
 
     .detail-header {
@@ -777,7 +838,7 @@
       <div class="timeline-list" id="timelineList"></div>
     </aside>
 
-    <!-- 우측: 지도 + 하단 상세 정보 뷰어 -->
+    <!-- 우측: 구글 지도 -->
     <div class="map-column">
       <section class="map-wrapper">
         <div id="map"></div>
@@ -788,15 +849,17 @@
             <span><i class="dot" style="background:#ea580c; border-radius:3px;"></i>1-1, 1-2...: 근처 추천순 식당</span>
           </div>
           <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
-            <span>📌 우측 상단에서 구글 일반/위성 지도 전환 가능</span>
+            <span>📌 핀/카드 클릭 시 화면 위에 바로 상세창 표시</span>
             <a id="btnDayGoogleMaps" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer" style="background:#1a73e8; color:#fff; text-decoration:none; padding:4px 10px; border-radius:6px; font-weight:700; font-size:0.74rem; white-space:nowrap;">🗺️ 당일 동선 구글 지도로 열기 ↗</a>
           </div>
         </div>
       </section>
-
-      <!-- 클릭 시 상세 정보가 렌더링되는 패널 -->
-      <section class="detail-drawer" id="detailDrawer"></section>
     </div>
+  </div>
+
+  <!-- 클릭 시 현재 화면 위에 바로 표시되는 상세 정보 플로팅 모달 -->
+  <div class="detail-backdrop" id="detailBackdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <section class="detail-drawer" id="detailDrawer"></section>
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -2339,6 +2402,7 @@
     });
 
     function switchDay(dayId) {
+      closeDetailModal();
       currentDayId = dayId;
       document.querySelectorAll('.date-btn').forEach(b => {
         b.classList.toggle('active', b.dataset.dayId === dayId);
@@ -2368,37 +2432,50 @@
     // 전체일정 요약 버튼
     const btnOverview = document.getElementById('btnOverview');
     btnOverview.addEventListener('click', () => {
-      showOverview(true);
+      showOverview();
     });
 
     // 입국·ATM·스이카·긴급연락처 가이드 버튼
     const btnPrepGuide = document.getElementById('btnPrepGuide');
     btnPrepGuide.addEventListener('click', () => {
-      showPrepGuide(true);
+      showPrepGuide();
     });
 
     // 출국 전 인터랙티브 체크리스트 버튼
     const btnChecklist = document.getElementById('btnChecklist');
     btnChecklist.addEventListener('click', () => {
-      showChecklist(true);
+      showChecklist();
     });
 
-    // 상세창 하이라이트 및 스크롤 헬퍼
-    function focusDetailDrawer(shouldScroll = false) {
-      const drawer = document.getElementById('detailDrawer');
-      drawer.classList.remove('flash');
-      void drawer.offsetWidth;
-      drawer.classList.add('flash');
-      setTimeout(() => drawer.classList.remove('flash'), 600);
+    // 플로팅 상세 모달 열기/닫기 (배경 스크롤 이동 없이 현재 화면 위에 바로 표시)
+    const detailBackdrop = document.getElementById('detailBackdrop');
+    const detailDrawer = document.getElementById('detailDrawer');
 
-      if (shouldScroll) {
-        drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
+    function openDetailModal() {
+      detailDrawer.scrollTop = 0;
+      detailBackdrop.classList.add('open');
+      detailBackdrop.setAttribute('aria-hidden', 'false');
     }
 
+    function closeDetailModal() {
+      detailBackdrop.classList.remove('open');
+      detailBackdrop.setAttribute('aria-hidden', 'true');
+    }
+    window.closeDetailModal = closeDetailModal;
+
+    detailBackdrop.addEventListener('click', (e) => {
+      if (e.target === detailBackdrop) closeDetailModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && detailBackdrop.classList.contains('open')) {
+        closeDetailModal();
+      }
+    });
+
     // 전체일정 요약 & 4인 예상 경비표
-    function showOverview(shouldScroll = false) {
-      const drawer = document.getElementById('detailDrawer');
+    function showOverview() {
+      const drawer = detailDrawer;
       const rowsHtml = ITINERARY_DATA.map(d => `
         <tr>
           <td><strong>${d.label}</strong><br><button type="button" class="day-jump-btn" onclick="switchDay('${d.id}')" style="margin-top:4px;">지도 보기 ↗</button></td>
@@ -2414,7 +2491,10 @@
             <span class="detail-badge badge-spot">2027.01.20(수) ~ 01.25(월) [5박 6일 · 최신 계획표 반영]</span>
             <div class="detail-title">📅 도쿄 5박 6일 전체일정 마스터 요약 & 4인 예상 경비표</div>
           </div>
-          <button type="button" class="gmap-btn" onclick="showChecklist(true)" style="background:#059669;">✅ 사전준비 체크리스트 열기</button>
+          <div class="modal-header-actions">
+            <button type="button" class="gmap-btn" onclick="showChecklist()" style="background:#059669;">✅ 체크리스트</button>
+            <button type="button" class="modal-close-btn" onclick="closeDetailModal()">✕ 닫기</button>
+          </div>
         </div>
 
         <div class="detail-box" style="margin-bottom:14px;">
@@ -2456,21 +2536,24 @@
           </div>
         </div>
       `;
-      focusDetailDrawer(shouldScroll);
+      openDetailModal();
     }
 
     // 입국 심사 · 세븐뱅크 ATM · 스이카 · 쿠폰 · 통신/보험 가이드
-    function showPrepGuide(shouldScroll = false) {
-      const drawer = document.getElementById('detailDrawer');
+    function showPrepGuide() {
+      const drawer = detailDrawer;
       drawer.innerHTML = `
         <div class="detail-header">
           <div>
             <span class="detail-badge badge-prep">공항 도착 실전 매뉴얼 (성인 3 · 초5 1명 · 하네다 T2)</span>
             <div class="detail-title">🛂 하네다 T2 입국 · 세븐뱅크 ATM 인출 · 스이카 · 할인쿠폰 · 꿀팁</div>
           </div>
-          <a class="gmap-btn" href="https://www.google.com/maps/search/?api=1&query=Haneda+Airport+Terminal+2+Tokyo+Monorail" target="_blank" rel="noopener noreferrer">
-            📍 하네다 T2 모노레일 위치 ↗
-          </a>
+          <div class="modal-header-actions">
+            <a class="gmap-btn" href="https://www.google.com/maps/search/?api=1&query=Haneda+Airport+Terminal+2+Tokyo+Monorail" target="_blank" rel="noopener noreferrer">
+              📍 하네다 T2 모노레일 위치 ↗
+            </a>
+            <button type="button" class="modal-close-btn" onclick="closeDetailModal()">✕ 닫기</button>
+          </div>
         </div>
         <div class="detail-grid">
           <div class="detail-box warn-theme">
@@ -2510,24 +2593,27 @@
           </div>
         </div>
       `;
-      focusDetailDrawer(shouldScroll);
+      openDetailModal();
     }
 
     // 인터랙티브 출국 전 준비 체크리스트 (localStorage 자동 저장)
-    function showChecklist(shouldScroll = false) {
+    function showChecklist() {
       const state = loadChecklistState();
       const total = CHECKLIST_ITEMS.length;
       const doneCount = CHECKLIST_ITEMS.filter(item => !!state[item.id]).length;
       const pct = Math.round((doneCount / total) * 100);
 
-      const drawer = document.getElementById('detailDrawer');
+      const drawer = detailDrawer;
       drawer.innerHTML = `
         <div class="detail-header">
           <div>
             <span class="detail-badge badge-check">출국 전 필수 점검 (${doneCount} / ${total} 완료 · ${pct}%)</span>
             <div class="detail-title">✅ 2027 도쿄 가족 여행 사전 준비 체크리스트</div>
           </div>
-          <button type="button" class="gmap-btn" id="btnResetChecklist" style="background:#64748b;">↺ 체크 초기화</button>
+          <div class="modal-header-actions">
+            <button type="button" class="gmap-btn" id="btnResetChecklist" style="background:#64748b;">↺ 체크 초기화</button>
+            <button type="button" class="modal-close-btn" onclick="closeDetailModal()">✕ 닫기</button>
+          </div>
         </div>
         <div class="progress-bar-wrap">
           <div class="progress-bar-fill" style="width:${pct}%;"></div>
@@ -2559,7 +2645,7 @@
           const nextState = loadChecklistState();
           nextState[id] = cb.checked;
           saveChecklistState(nextState);
-          showChecklist(false);
+          showChecklist();
         });
       });
 
@@ -2567,17 +2653,17 @@
       if (resetBtn) {
         resetBtn.addEventListener('click', () => {
           saveChecklistState({});
-          showChecklist(false);
+          showChecklist();
         });
       }
 
-      focusDetailDrawer(shouldScroll);
+      openDetailModal();
     }
     window.showChecklist = showChecklist;
 
-    // 상세 정보 드로어 렌더링 (관광지/숙소 클릭 시)
-    function showSpotDetail(stop, prevStop, shouldScroll = false) {
-      const drawer = document.getElementById('detailDrawer');
+    // 상세 정보 모달 렌더링 (관광지/숙소 카드 또는 지도 숫자 핀 클릭 시)
+    function showSpotDetail(stop, prevStop) {
+      const drawer = detailDrawer;
       const badgeText = stop.isHotel ? `거점 숙소 · ${stop.time}` : `동선 ${stop.step}번 상세 안내 · ${stop.time}`;
 
       let arrivalTransitHtml = '';
@@ -2625,9 +2711,12 @@
             <span class="detail-badge badge-spot">${badgeText}</span>
             <div class="detail-title">${stop.name}</div>
           </div>
-          <a class="gmap-btn" href="${stop.googleMapsUrl}" target="_blank" rel="noopener noreferrer">
-            📍 구글맵에서 열기
-          </a>
+          <div class="modal-header-actions">
+            <a class="gmap-btn" href="${stop.googleMapsUrl}" target="_blank" rel="noopener noreferrer">
+              📍 구글맵에서 열기
+            </a>
+            <button type="button" class="modal-close-btn" onclick="closeDetailModal()">✕ 닫기</button>
+          </div>
         </div>
         <div class="detail-grid">
           <div class="detail-box">
@@ -2645,12 +2734,12 @@
           ${nearbyFoodsHtml}
         </div>
       `;
-      focusDetailDrawer(shouldScroll);
+      openDetailModal();
     }
 
-    // 상세 정보 드로어 렌더링 (음식점 클릭 시)
-    function showFoodDetail(stop, food, shouldScroll = false) {
-      const drawer = document.getElementById('detailDrawer');
+    // 상세 정보 모달 렌더링 (음식점 카드 또는 지도 음식점 핀 클릭 시)
+    function showFoodDetail(stop, food) {
+      const drawer = detailDrawer;
       const code = `${stop.step}-${food.rank}`;
       drawer.innerHTML = `
         <div class="detail-header">
@@ -2658,9 +2747,13 @@
             <span class="detail-badge badge-food">동선 ${stop.step}번 근처 · 추천 ${food.rank}순위 (${code})</span>
             <div class="detail-title">${food.name}</div>
           </div>
-          <a class="gmap-btn" href="${food.googleMapsUrl}" target="_blank" rel="noopener noreferrer">
-            📍 구글맵에서 열기 (리뷰·영업시간 확인)
-          </a>
+          <div class="modal-header-actions">
+            <button type="button" class="modal-close-btn" onclick="selectSpotByStep(${stop.step})">← 동선 ${stop.isHotel ? '숙소' : stop.step + '번'}</button>
+            <a class="gmap-btn" href="${food.googleMapsUrl}" target="_blank" rel="noopener noreferrer">
+              📍 구글맵에서 열기
+            </a>
+            <button type="button" class="modal-close-btn" onclick="closeDetailModal()">✕ 닫기</button>
+          </div>
         </div>
         <div class="detail-grid">
           <div class="detail-box food-theme">
@@ -2686,8 +2779,19 @@
           </div>
         </div>
       `;
-      focusDetailDrawer(shouldScroll);
+      openDetailModal();
     }
+
+    // 전역 헬퍼 (식당 모달 → 스팟 모달 복귀 연동)
+    window.selectSpotByStep = function(step) {
+      const dayData = ITINERARY_DATA.find(d => d.id === currentDayId);
+      if (!dayData) return;
+      const idx = dayData.stops.findIndex(s => s.step === step);
+      if (idx === -1) return;
+      const stop = dayData.stops[idx];
+      const prevStop = idx > 0 ? dayData.stops[idx - 1] : null;
+      showSpotDetail(stop, prevStop);
+    };
 
     // 전역 헬퍼 (상세 패널 내 식당 버튼 클릭 연동)
     window.selectFoodByCode = function(code) {
@@ -2706,9 +2810,7 @@
         renderDay(false);
       }
       map.setView([food.lat, food.lng], 16);
-      const m = markerRegistry[`food-${code}`];
-      if (m) m.openPopup();
-      showFoodDetail(stop, food, true);
+      showFoodDetail(stop, food);
     };
 
     // 메인 렌더링 함수
@@ -2738,7 +2840,7 @@
         const coord = [stop.lat, stop.lng];
         boundsPoints.push(coord);
 
-        // 1. 지도에 스팟 마커 생성
+        // 1. 지도에 스팟 마커 생성 (마우스 오버 시 이름 툴팁, 클릭 시 바로 상세 모달 표시)
         const pinClass = stop.isHotel ? 'custom-pin pin-hotel' : 'custom-pin pin-spot';
         const pinLabel = stop.isHotel ? '숙' : stop.step;
         const icon = L.divIcon({
@@ -2750,14 +2852,10 @@
         });
 
         const marker = L.marker(coord, { icon }).addTo(spotLayer);
-        marker.bindPopup(`
-          <div style="min-width:210px; font-family:sans-serif;">
-            <div style="font-size:11px; font-weight:700; color:#1e3a8a;">${stop.isHotel ? '거점 숙소' : '동선 ' + stop.step + '번'} · ${stop.time}</div>
-            <div style="font-size:14px; font-weight:800; margin:2px 0 4px;">${stop.name}</div>
-            <div style="font-size:12px; color:#475569; margin-bottom:6px;">${stop.desc}</div>
-            <a href="${stop.googleMapsUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block; font-size:11px; font-weight:700; color:#1a73e8; text-decoration:none;">📍 구글맵에서 열기 ↗</a>
-          </div>
-        `);
+        marker.bindTooltip(`${stop.isHotel ? '숙' : stop.step + '번'} · ${stop.name} (${stop.time})`, {
+          direction: 'top',
+          offset: [0, -14]
+        });
 
         // 2. 좌측 타임라인 카드 생성
         const card = document.createElement('div');
@@ -2780,8 +2878,7 @@
           document.querySelectorAll('.spot-card').forEach(c => c.classList.remove('selected'));
           card.classList.add('selected');
           map.setView(coord, Math.max(map.getZoom(), 14));
-          marker.openPopup();
-          showSpotDetail(stop, prevStop, true);
+          showSpotDetail(stop, prevStop);
         };
 
         card.addEventListener('click', handleSpotSelect);
@@ -2793,7 +2890,8 @@
         marker.on('click', () => {
           document.querySelectorAll('.spot-card').forEach(c => c.classList.remove('selected'));
           card.classList.add('selected');
-          showSpotDetail(stop, prevStop, true);
+          map.panTo(coord);
+          showSpotDetail(stop, prevStop);
         });
         markerRegistry[`spot-${stop.step}`] = marker;
 
@@ -2829,16 +2927,12 @@
                 btnFoodToggle.textContent = '🍽️ 음식점 핀 ON';
                 renderDay(false);
               }
-              const targetFoodMarker = markerRegistry[`food-${foodCode}`];
-              if (targetFoodMarker) {
-                map.setView([food.lat, food.lng], 16);
-                targetFoodMarker.openPopup();
-              }
-              showFoodDetail(stop, food, true);
+              map.setView([food.lat, food.lng], 16);
+              showFoodDetail(stop, food);
             });
             foodWrap.appendChild(fItem);
 
-            // 3. 음식점 핀 ON 상태일 때 지도에 '동선숫자-1' 핀 생성
+            // 3. 음식점 핀 ON 상태일 때 지도에 '동선숫자-1' 핀 생성 (클릭 시 바로 상세 모달 표시)
             if (showFoodMarkers) {
               boundsPoints.push([food.lat, food.lng]);
               const foodIcon = L.divIcon({
@@ -2849,16 +2943,13 @@
                 popupAnchor: [0, -10]
               });
               const fMarker = L.marker([food.lat, food.lng], { icon: foodIcon }).addTo(foodLayer);
-              fMarker.bindPopup(`
-                <div style="min-width:210px; font-family:sans-serif;">
-                  <div style="font-size:11px; font-weight:800; color:#ea580c;">동선 ${stop.step}번 근처 · 추천 ${food.rank}순위 (${foodCode})</div>
-                  <div style="font-size:14px; font-weight:800; margin:2px 0 3px;">${food.name}</div>
-                  <div style="font-size:12px; color:#475569; margin-bottom:5px;">${food.signature}</div>
-                  <a href="${food.googleMapsUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block; font-size:11px; font-weight:700; color:#1a73e8; text-decoration:none;">📍 구글맵에서 열기 ↗</a>
-                </div>
-              `);
+              fMarker.bindTooltip(`[${foodCode}] ${food.name}`, {
+                direction: 'top',
+                offset: [0, -10]
+              });
               fMarker.on('click', () => {
-                showFoodDetail(stop, food, true);
+                map.panTo([food.lat, food.lng]);
+                showFoodDetail(stop, food);
               });
               markerRegistry[`food-${foodCode}`] = fMarker;
             }
@@ -2923,13 +3014,6 @@
           btnDayGoogleMaps.href = `https://www.google.com/maps/dir/?${params.toString()}`;
           btnDayGoogleMaps.textContent = '🗺️ 당일 동선 구글 지도로 열기 ↗';
         }
-      }
-
-      // 날짜 전환 시 첫 번째 주요 관광지 상세 정보를 기본으로 표시
-      if (fitBounds && dayData.stops.length > 0) {
-        const defaultStop = dayData.stops[1] || dayData.stops[0];
-        const defaultPrev = dayData.stops[1] ? dayData.stops[0] : null;
-        showSpotDetail(defaultStop, defaultPrev, false);
       }
 
       if (fitBounds && boundsPoints.length > 0) {
