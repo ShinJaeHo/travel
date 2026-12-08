@@ -788,6 +788,168 @@
       box-shadow: 0 2px 5px rgba(0,0,0,0.25);
     }
 
+    /* 추천 맛집 지도 모아보기 (Food Explorer Mode) */
+    .toggle-btn.active-explorer {
+      background: linear-gradient(135deg, #ea580c, #dc2626);
+      border-color: #fdba74;
+      color: #fff;
+      box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.35);
+    }
+
+    .food-explorer-controls {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .food-search-input {
+      width: 100%;
+      padding: 7px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    .food-search-input:focus {
+      border-color: var(--food);
+      box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.15);
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .filter-chip {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+
+    .filter-chip:hover {
+      border-color: #94a3b8;
+      background: #f8fafc;
+    }
+
+    .filter-chip.active {
+      background: var(--food);
+      border-color: var(--food);
+      color: #fff;
+    }
+
+    .filter-chip.day-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .explorer-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--food);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 9px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .explorer-card:hover {
+      border-color: #fdba74;
+      box-shadow: 0 3px 10px rgba(234, 88, 12, 0.1);
+      transform: translateY(-1px);
+    }
+
+    .explorer-card.selected {
+      background: #fff7ed;
+      border-color: var(--food);
+      box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.22);
+    }
+
+    .explorer-card-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .explorer-day-pill {
+      color: #fff;
+      font-size: 0.69rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .explorer-title {
+      font-size: 0.87rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .explorer-meta {
+      font-size: 0.76rem;
+      color: #475569;
+      margin-top: 3px;
+      line-height: 1.45;
+    }
+
+    .explorer-meta strong { color: #9a3412; }
+
+    .explorer-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .explorer-btn {
+      background: #fff7ed;
+      color: #9a3412;
+      border: 1px solid #fdba74;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .explorer-btn:hover { background: #ffedd5; }
+
+    .pin-food-explorer {
+      border-radius: 999px;
+      padding: 0 7px;
+      min-width: 44px;
+      height: 24px;
+      font-size: 10.5px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      transition: transform 0.15s ease;
+    }
+
+    .pin-food-explorer:hover,
+    .pin-food-explorer.pin-selected {
+      transform: scale(1.18);
+      z-index: 999 !important;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.95), 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
@@ -805,6 +967,7 @@
 
       <div class="controls">
         <div class="date-tabs" id="dateTabs"></div>
+        <button class="toggle-btn" id="btnFoodExplorer">🍜 맛집 지도 모아보기</button>
         <button class="toggle-btn" id="btnRouteOrder">🧭 순서표현 OFF</button>
         <button class="toggle-btn" id="btnFoodToggle">🍽️ 음식점 핀 OFF</button>
         <button class="toggle-btn" id="btnOverview">📅 전체일정</button>
@@ -834,6 +997,7 @@
         <h2 id="dayTitle">일정 로딩 중...</h2>
         <p id="daySubtitle"></p>
         <div id="dayBudget"></div>
+        <div id="foodExplorerFilters" class="food-explorer-controls" style="display:none;"></div>
       </div>
       <div class="timeline-list" id="timelineList"></div>
     </aside>
@@ -843,13 +1007,13 @@
       <section class="map-wrapper">
         <div id="map"></div>
         <div class="map-legend">
-          <div class="legend-items">
+          <div class="legend-items" id="mapLegendItems">
             <span><i class="dot" style="background:#334155;"></i>숙: 거점 숙소</span>
             <span><i class="dot" style="background:#1e3a8a;"></i>1, 2, 3...: 방문 순서</span>
             <span><i class="dot" style="background:#ea580c; border-radius:3px;"></i>1-1, 1-2...: 근처 추천순 식당</span>
           </div>
           <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
-            <span>📌 핀/카드 클릭 시 화면 위에 바로 상세창 표시</span>
+            <span id="mapHintText">📌 핀/카드 클릭 시 화면 위에 바로 상세창 표시</span>
             <a id="btnDayGoogleMaps" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer" style="background:#1a73e8; color:#fff; text-decoration:none; padding:4px 10px; border-radius:6px; font-weight:700; font-size:0.74rem; white-space:nowrap;">🗺️ 당일 동선 구글 지도로 열기 ↗</a>
           </div>
         </div>
@@ -2608,7 +2772,51 @@
     let currentDayId = ITINERARY_DATA[0].id;
     let showRouteOrder = false;
     let showFoodMarkers = false;
+    let isFoodExplorerMode = false;
+    let explorerDayFilter = 'all';
+    let explorerCategoryFilter = 'all';
+    let explorerSearchQuery = '';
+    let selectedExplorerFoodKey = null;
     let markerRegistry = {};
+
+    const DAY_COLORS = {
+      day1: { bg: '#2563eb', short: 'D1', area: '도쿄역' },
+      day2: { bg: '#0891b2', short: 'D2', area: '가마쿠라' },
+      day3: { bg: '#dc2626', short: 'D3', area: '아사쿠사·우에노' },
+      day4: { bg: '#ea580c', short: 'D4', area: '시부야·하라주쿠' },
+      day5: { bg: '#7c3aed', short: 'D5', area: '이케부쿠로·아키바' },
+      day6: { bg: '#059669', short: 'D6', area: '긴자·하네다' }
+    };
+
+    const FOOD_CATEGORIES = [
+      { id: 'all', label: '전체', test: () => true },
+      { id: 'yakiniku', label: '🔥 야키니쿠', test: f => /야키니쿠|규카쿠|다이쇼엔|우시하치/.test(f.name + ' ' + f.genre) },
+      { id: 'ramen', label: '🍜 라멘·우동·소바', test: f => /라멘|우동|츠케멘|토마토멘|SOBA|소바|올리브/.test(f.name + ' ' + f.genre + ' ' + f.signature) },
+      { id: 'meat', label: '🥩 돈카츠·함바그·와규', test: f => /돈카츠|사사미카츠|함바그|와규|로스트비프|스테이크|규카츠|경양식|츠바메그릴|마이센|이마카츠|요시카미/.test(f.name + ' ' + f.genre) && !/야키니쿠/.test(f.name + ' ' + f.genre) },
+      { id: 'seafood', label: '🍣 스시·장어·해산물', test: f => /초밥|스시|카이센동|장어|히츠마부시|시라스|해산물|어부|호로호로동/.test(f.name + ' ' + f.genre + ' ' + f.signature) },
+      { id: 'dessert', label: '🍰 디저트·빵·카페', test: f => /푸딩|캐러멜|크레페|빵|에스프레소|카페|브런치|팬케이크|메론빵|디저트|넘버슈가|실크푸딩/.test(f.name + ' ' + f.genre) },
+      { id: 'etc', label: '🍱 오코노미·카레·푸드홀', test: f => /오코노미야키|몬자야키|카레|푸드홀|푸드코트|식당가|선샤인|요도바시|그란스타|공항/.test(f.name + ' ' + f.genre) }
+    ];
+
+    function getAllFoodEntries() {
+      const list = [];
+      ITINERARY_DATA.forEach(day => {
+        const dayMeta = DAY_COLORS[day.id] || { bg: '#ea580c', short: day.id.toUpperCase(), area: '' };
+        day.stops.forEach(stop => {
+          (stop.foods || []).forEach(food => {
+            list.push({
+              key: `${day.id}-${stop.step}-${food.rank}`,
+              day,
+              stop,
+              food,
+              code: `${stop.step}-${food.rank}`,
+              dayMeta
+            });
+          });
+        });
+      });
+      return list;
+    }
 
     const CHECKLIST_STORAGE_KEY = 'tokyo_2027_checklist_v1';
     function loadChecklistState() {
@@ -2628,6 +2836,7 @@
 
     // 상단 날짜 탭 생성
     const dateTabsEl = document.getElementById('dateTabs');
+    const btnFoodExplorer = document.getElementById('btnFoodExplorer');
     ITINERARY_DATA.forEach(day => {
       const btn = document.createElement('button');
       btn.className = 'date-btn' + (day.id === currentDayId ? ' active' : '');
@@ -2639,8 +2848,17 @@
       dateTabsEl.appendChild(btn);
     });
 
+    function exitFoodExplorerUI() {
+      isFoodExplorerMode = false;
+      btnFoodExplorer.classList.remove('active-explorer');
+      btnFoodExplorer.textContent = '🍜 맛집 지도 모아보기';
+      const filtersEl = document.getElementById('foodExplorerFilters');
+      if (filtersEl) filtersEl.style.display = 'none';
+    }
+
     function switchDay(dayId) {
       closeDetailModal();
+      exitFoodExplorerUI();
       currentDayId = dayId;
       document.querySelectorAll('.date-btn').forEach(b => {
         b.classList.toggle('active', b.dataset.dayId === dayId);
@@ -2649,13 +2867,39 @@
     }
     window.switchDay = switchDay;
 
+    // 추천 맛집 지도 모아보기 토글
+    btnFoodExplorer.addEventListener('click', () => {
+      closeDetailModal();
+      if (isFoodExplorerMode) {
+        switchDay(currentDayId);
+      } else {
+        openFoodExplorer('all');
+      }
+    });
+
+    function openFoodExplorer(dayFilter = 'all') {
+      isFoodExplorerMode = true;
+      explorerDayFilter = dayFilter;
+      selectedExplorerFoodKey = null;
+      btnFoodExplorer.classList.add('active-explorer');
+      btnFoodExplorer.textContent = '🍜 맛집 지도 ON (일정 복귀)';
+      document.querySelectorAll('.date-btn').forEach(b => b.classList.remove('active'));
+      buildFoodExplorerFilterUI();
+      renderFoodExplorerResults(true);
+    }
+    window.openFoodExplorer = openFoodExplorer;
+
     // 순서표현 토글
     const btnRouteOrder = document.getElementById('btnRouteOrder');
     btnRouteOrder.addEventListener('click', () => {
       showRouteOrder = !showRouteOrder;
       btnRouteOrder.classList.toggle('active-route', showRouteOrder);
       btnRouteOrder.textContent = showRouteOrder ? '🧭 순서표현 ON' : '🧭 순서표현 OFF';
-      renderDay(false);
+      if (isFoodExplorerMode) {
+        switchDay(currentDayId);
+      } else {
+        renderDay(false);
+      }
     });
 
     // 음식점 핀 토글
@@ -2664,7 +2908,11 @@
       showFoodMarkers = !showFoodMarkers;
       btnFoodToggle.classList.toggle('active-food', showFoodMarkers);
       btnFoodToggle.textContent = showFoodMarkers ? '🍽️ 음식점 핀 ON' : '🍽️ 음식점 핀 OFF';
-      renderDay(false);
+      if (isFoodExplorerMode) {
+        switchDay(currentDayId);
+      } else {
+        renderDay(false);
+      }
     });
 
     // 전체일정 요약 버튼
@@ -2976,9 +3224,11 @@
     }
 
     // 상세 정보 모달 렌더링 (음식점 카드 또는 지도 음식점 핀 클릭 시)
-    function showFoodDetail(stop, food) {
+    function showFoodDetail(stop, food, dayObj) {
       const drawer = detailDrawer;
+      const targetDay = dayObj || ITINERARY_DATA.find(d => d.stops.includes(stop)) || ITINERARY_DATA.find(d => d.id === currentDayId);
       const code = `${stop.step}-${food.rank}`;
+      const dayBadgePrefix = targetDay ? `${targetDay.label} · ` : '';
       const pg = food.priceGuide;
       const priceGuideHtml = pg ? `
           <div class="detail-box food-theme" style="grid-column: 1 / -1;">
@@ -2994,11 +3244,11 @@
       drawer.innerHTML = `
         <div class="detail-header">
           <div>
-            <span class="detail-badge badge-food">동선 ${stop.step}번 근처 · 추천 ${food.rank}순위 (${code})</span>
+            <span class="detail-badge badge-food">${dayBadgePrefix}동선 ${stop.step}번 근처 · 추천 ${food.rank}순위 (${code})</span>
             <div class="detail-title">${food.name}</div>
           </div>
           <div class="modal-header-actions">
-            <button type="button" class="modal-close-btn" onclick="selectSpotByStep(${stop.step})">← 동선 ${stop.isHotel ? '숙소' : stop.step + '번'}</button>
+            <button type="button" class="modal-close-btn" onclick="selectSpotByStep(${stop.step}, '${targetDay ? targetDay.id : ''}')">← ${targetDay ? targetDay.label.split(' ')[1] + ' ' : ''}동선 ${stop.isHotel ? '숙소' : stop.step + '번'}</button>
             <a class="gmap-btn" href="${food.googleMapsUrl}" target="_blank" rel="noopener noreferrer">
               📍 구글맵에서 열기
             </a>
@@ -3018,7 +3268,7 @@
           <div class="detail-box">
             <h4>💡 위치 안내 & 방문 꿀팁</h4>
             <ul class="detail-list">
-              <li><strong>연계 관광지:</strong> 동선 ${stop.step}번 (${stop.name}) 인근</li>
+              <li><strong>연계 관광지:</strong> ${dayBadgePrefix}동선 ${stop.step}번 (${stop.name}) 인근</li>
               <li><strong>이용 팁:</strong> ${food.note}</li>
             </ul>
           </div>
@@ -3034,13 +3284,18 @@
     }
 
     // 전역 헬퍼 (식당 모달 → 스팟 모달 복귀 연동)
-    window.selectSpotByStep = function(step) {
-      const dayData = ITINERARY_DATA.find(d => d.id === currentDayId);
+    window.selectSpotByStep = function(step, targetDayId) {
+      const resolvedDayId = targetDayId || currentDayId;
+      if (isFoodExplorerMode || resolvedDayId !== currentDayId) {
+        switchDay(resolvedDayId);
+      }
+      const dayData = ITINERARY_DATA.find(d => d.id === resolvedDayId);
       if (!dayData) return;
       const idx = dayData.stops.findIndex(s => s.step === step);
       if (idx === -1) return;
       const stop = dayData.stops[idx];
       const prevStop = idx > 0 ? dayData.stops[idx - 1] : null;
+      map.setView([stop.lat, stop.lng], Math.max(map.getZoom(), 14));
       showSpotDetail(stop, prevStop);
     };
 
@@ -3061,20 +3316,268 @@
         renderDay(false);
       }
       map.setView([food.lat, food.lng], 16);
-      showFoodDetail(stop, food);
+      showFoodDetail(stop, food, dayData);
     };
+
+    // ============================================================================
+    // 추천 음식점 지도 모아보기 (Food Explorer Mode)
+    // ============================================================================
+    function buildFoodExplorerFilterUI() {
+      const filtersEl = document.getElementById('foodExplorerFilters');
+      if (!filtersEl) return;
+      const allEntries = getAllFoodEntries();
+
+      const dayCounts = {};
+      ITINERARY_DATA.forEach(d => { dayCounts[d.id] = 0; });
+      allEntries.forEach(e => { dayCounts[e.day.id] = (dayCounts[e.day.id] || 0) + 1; });
+
+      filtersEl.innerHTML = `
+        <input type="text" id="foodSearchInput" class="food-search-input" placeholder="🔍 맛집·메뉴·지역 검색 (예: 마이센, 야키니쿠, 토마토, 긴자, 어린이)" value="${explorerSearchQuery.replace(/"/g, '&quot;')}" />
+        <div class="filter-row" id="explorerDayChips">
+          <button type="button" class="filter-chip day-chip ${explorerDayFilter === 'all' ? 'active' : ''}" data-day="all">전체 (${allEntries.length})</button>
+          ${ITINERARY_DATA.map(d => {
+            const meta = DAY_COLORS[d.id];
+            return `<button type="button" class="filter-chip day-chip ${explorerDayFilter === d.id ? 'active' : ''}" data-day="${d.id}" style="border-left:3px solid ${meta.bg};">${meta.short} ${meta.area} (${dayCounts[d.id] || 0})</button>`;
+          }).join('')}
+        </div>
+        <div class="filter-row" id="explorerCatChips">
+          ${FOOD_CATEGORIES.map(c => `
+            <button type="button" class="filter-chip ${explorerCategoryFilter === c.id ? 'active' : ''}" data-cat="${c.id}">${c.label}</button>
+          `).join('')}
+        </div>
+      `;
+      filtersEl.style.display = 'flex';
+
+      const searchInput = document.getElementById('foodSearchInput');
+      searchInput.addEventListener('input', (e) => {
+        explorerSearchQuery = e.target.value.trim();
+        renderFoodExplorerResults(false);
+      });
+
+      filtersEl.querySelectorAll('#explorerDayChips .filter-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          explorerDayFilter = btn.dataset.day;
+          filtersEl.querySelectorAll('#explorerDayChips .filter-chip').forEach(b => b.classList.toggle('active', b === btn));
+          renderFoodExplorerResults(true);
+        });
+      });
+
+      filtersEl.querySelectorAll('#explorerCatChips .filter-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          explorerCategoryFilter = btn.dataset.cat;
+          filtersEl.querySelectorAll('#explorerCatChips .filter-chip').forEach(b => b.classList.toggle('active', b === btn));
+          renderFoodExplorerResults(true);
+        });
+      });
+    }
+
+    function renderFoodExplorerResults(fitBounds = true) {
+      const allEntries = getAllFoodEntries();
+      const catObj = FOOD_CATEGORIES.find(c => c.id === explorerCategoryFilter) || FOOD_CATEGORIES[0];
+      const q = explorerSearchQuery.toLowerCase();
+
+      const filtered = allEntries.filter(entry => {
+        if (explorerDayFilter !== 'all' && entry.day.id !== explorerDayFilter) return false;
+        if (!catObj.test(entry.food)) return false;
+        if (q) {
+          const hay = [
+            entry.day.label,
+            entry.dayMeta.area,
+            entry.stop.name,
+            entry.food.name,
+            entry.food.genre,
+            entry.food.signature,
+            entry.food.budget,
+            entry.food.note,
+            entry.food.reviewSummary,
+            entry.food.priceGuide ? Object.values(entry.food.priceGuide).join(' ') : ''
+          ].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('dayTitle').textContent = `🍜 추천 음식점 지도 모아보기 (${filtered.length} / ${allEntries.length}곳)`;
+      document.getElementById('daySubtitle').textContent = '지도 핀이나 좌측 카드를 클릭하면 메뉴·가격표·영업시간·구글맵을 바로 확인할 수 있습니다.';
+      document.getElementById('dayBudget').innerHTML = `
+        <span class="day-budget-tag" style="background:#fff7ed; color:#9a3412; border-color:#fdba74;">
+          📍 일자별 색상 핀으로 표시 · 필터 변경 시 지도 자동 맞춤
+        </span>
+      `;
+
+      // 지도 범례를 일자별 맛집 색상으로 전환
+      const legendItemsEl = document.getElementById('mapLegendItems');
+      if (legendItemsEl) {
+        legendItemsEl.innerHTML = `
+          <span><i class="dot" style="background:#334155;"></i>숙소</span>
+          ${ITINERARY_DATA.map(d => {
+            const meta = DAY_COLORS[d.id];
+            return `<span><i class="dot" style="background:${meta.bg}; border-radius:4px;"></i>${meta.short} ${meta.area}</span>`;
+          }).join('')}
+        `;
+      }
+      const mapHintEl = document.getElementById('mapHintText');
+      if (mapHintEl) mapHintEl.textContent = `🍜 표시 중: ${filtered.length}곳 (핀 클릭 시 상세정보)`;
+
+      const btnDayGoogleMaps = document.getElementById('btnDayGoogleMaps');
+      if (btnDayGoogleMaps) {
+        btnDayGoogleMaps.href = filtered.length > 0 ? filtered[0].food.googleMapsUrl : 'https://www.google.com/maps/search/?api=1&query=Tokyo+Restaurants';
+        btnDayGoogleMaps.textContent = '🗺️ 구글 지도에서 위치 열기 ↗';
+      }
+
+      spotLayer.clearLayers();
+      routeLayer.clearLayers();
+      foodLayer.clearLayers();
+      markerRegistry = {};
+
+      // 거점 숙소 마커 표시 (기준 위치 확인용)
+      const hotelIcon = L.divIcon({
+        className: '',
+        html: `<div class="custom-pin pin-hotel">숙</div>`,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14]
+      });
+      const hotelMarker = L.marker([HOTEL_BASE.lat, HOTEL_BASE.lng], { icon: hotelIcon }).addTo(spotLayer);
+      hotelMarker.bindTooltip(`🏨 거점 숙소 · ${HOTEL_BASE.name}`, { direction: 'top', offset: [0, -14] });
+
+      const timelineList = document.getElementById('timelineList');
+      timelineList.innerHTML = '';
+
+      if (filtered.length === 0) {
+        timelineList.innerHTML = `
+          <div style="text-align:center; padding:32px 14px; color:#64748b; font-size:0.86rem;">
+            조건에 맞는 추천 음식점이 없습니다.<br>검색어나 필터를 초기화해 보세요.
+          </div>
+        `;
+        return;
+      }
+
+      const boundsPoints = [];
+      const cardRegistry = {};
+
+      function highlightSelection(key) {
+        selectedExplorerFoodKey = key;
+        Object.entries(cardRegistry).forEach(([k, c]) => c.classList.toggle('selected', k === key));
+        document.querySelectorAll('.pin-food-explorer').forEach(el => {
+          el.classList.toggle('pin-selected', el.dataset.foodKey === key);
+        });
+      }
+
+      filtered.forEach(entry => {
+        const { key, day, stop, food, code, dayMeta } = entry;
+        const coord = [food.lat, food.lng];
+        boundsPoints.push(coord);
+
+        // 지도에 일자별 컬러 맛집 핀 표시
+        const pinLabel = `${dayMeta.short}·${code}`;
+        const foodIcon = L.divIcon({
+          className: '',
+          html: `<div class="custom-pin pin-food-explorer ${selectedExplorerFoodKey === key ? 'pin-selected' : ''}" data-food-key="${key}" style="background:${dayMeta.bg};">${pinLabel}</div>`,
+          iconSize: [52, 24],
+          iconAnchor: [26, 12],
+          popupAnchor: [0, -12]
+        });
+        const fMarker = L.marker(coord, { icon: foodIcon }).addTo(foodLayer);
+        fMarker.bindTooltip(`[${dayMeta.short} · ${code}] ${food.name} (${food.budget})`, {
+          direction: 'top',
+          offset: [0, -12]
+        });
+
+        // 좌측 맛집 카드 생성
+        const card = document.createElement('div');
+        card.className = 'explorer-card' + (selectedExplorerFoodKey === key ? ' selected' : '');
+        card.style.borderLeftColor = dayMeta.bg;
+        card.innerHTML = `
+          <div class="explorer-card-top">
+            <span class="explorer-day-pill" style="background:${dayMeta.bg};">${dayMeta.short} · ${code}</span>
+            <span style="font-size:0.72rem; font-weight:700; color:#64748b;">${dayMeta.area} · ${stop.time}</span>
+            ${food.priceGuide ? '<span style="font-size:0.68rem; font-weight:800; background:#fef3c7; color:#92400e; padding:1px 6px; border-radius:4px;">💰 가격표</span>' : ''}
+          </div>
+          <div class="explorer-title">${food.name}</div>
+          <div class="explorer-meta">
+            <strong>${food.genre}</strong> · ${food.budget}<br>
+            ⏰ ${food.hours}<br>
+            🍽️ ${food.signature}
+          </div>
+          <div class="explorer-actions">
+            <button type="button" class="explorer-btn btn-map-focus">📍 지도 위치 보기</button>
+            <button type="button" class="explorer-btn btn-detail-open" style="background:#ea580c; color:#fff; border-color:#ea580c;">📖 상세·리뷰 보기</button>
+            <a class="explorer-btn" href="${food.googleMapsUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe;">구글맵 ↗</a>
+          </div>
+        `;
+        cardRegistry[key] = card;
+        markerRegistry[key] = fMarker;
+
+        const focusOnMap = (openModal) => {
+          highlightSelection(key);
+          map.setView(coord, Math.max(map.getZoom(), 16));
+          fMarker.openTooltip();
+          if (btnDayGoogleMaps) {
+            btnDayGoogleMaps.href = food.googleMapsUrl;
+            btnDayGoogleMaps.textContent = `🗺️ '${food.name.split('(')[0].trim()}' 구글맵 ↗`;
+          }
+          if (openModal) showFoodDetail(stop, food, day);
+        };
+
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('a') || e.target.closest('.btn-map-focus')) return;
+          focusOnMap(true);
+        });
+        card.querySelector('.btn-map-focus').addEventListener('click', (e) => {
+          e.stopPropagation();
+          focusOnMap(false);
+        });
+        card.querySelector('.btn-detail-open').addEventListener('click', (e) => {
+          e.stopPropagation();
+          focusOnMap(true);
+        });
+
+        fMarker.on('click', () => {
+          highlightSelection(key);
+          map.panTo(coord);
+          if (btnDayGoogleMaps) {
+            btnDayGoogleMaps.href = food.googleMapsUrl;
+            btnDayGoogleMaps.textContent = `🗺️ '${food.name.split('(')[0].trim()}' 구글맵 ↗`;
+          }
+          if (timelineList.scrollHeight > timelineList.clientHeight) {
+            timelineList.scrollTo({ top: Math.max(0, card.offsetTop - timelineList.offsetTop - 16), behavior: 'smooth' });
+          }
+          showFoodDetail(stop, food, day);
+        });
+
+        timelineList.appendChild(card);
+      });
+
+      if (fitBounds && boundsPoints.length > 0) {
+        map.fitBounds(boundsPoints, { padding: [45, 45], maxZoom: 15 });
+      }
+    }
 
     // 메인 렌더링 함수
     function renderDay(fitBounds = true) {
       const dayData = ITINERARY_DATA.find(d => d.id === currentDayId);
       if (!dayData) return;
 
+      const legendItemsEl = document.getElementById('mapLegendItems');
+      if (legendItemsEl) {
+        legendItemsEl.innerHTML = `
+          <span><i class="dot" style="background:#334155;"></i>숙: 거점 숙소</span>
+          <span><i class="dot" style="background:#1e3a8a;"></i>1, 2, 3...: 방문 순서</span>
+          <span><i class="dot" style="background:#ea580c; border-radius:3px;"></i>1-1, 1-2...: 근처 추천순 식당</span>
+        `;
+      }
+      const mapHintEl = document.getElementById('mapHintText');
+      if (mapHintEl) mapHintEl.textContent = '📌 핀/카드 클릭 시 화면 위에 바로 상세창 표시';
+
       document.getElementById('dayTitle').textContent = dayData.title;
       document.getElementById('daySubtitle').textContent = dayData.subtitle;
+      const dayFoodCount = dayData.stops.reduce((sum, s) => sum + ((s.foods || []).length), 0);
       const budgetEl = document.getElementById('dayBudget');
-      budgetEl.innerHTML = dayData.budgetSummary
+      budgetEl.innerHTML = (dayData.budgetSummary
         ? `<span class="day-budget-tag">${dayData.budgetSummary}</span>`
-        : '';
+        : '') + (dayFoodCount > 0
+        ? ` <button type="button" onclick="openFoodExplorer('${dayData.id}')" style="margin-top:6px; background:#fff7ed; color:#9a3412; border:1px solid #fdba74; padding:2px 8px; border-radius:6px; font-size:0.73rem; font-weight:800; cursor:pointer;">🍜 이 날 맛집 ${dayFoodCount}곳만 지도로 보기 ↗</button>`
+        : '');
 
       spotLayer.clearLayers();
       routeLayer.clearLayers();
