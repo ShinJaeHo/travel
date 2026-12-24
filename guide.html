@@ -34,7 +34,7 @@
       padding-bottom: 56px;
     }
 
-    /* 상단 고정 내비게이션 */
+    /* 상단 고정 내비게이션 (스크롤 내리면 완전 자동 숨김, 올리면 즉시 복귀) */
     .topbar {
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
       color: #fff;
@@ -42,6 +42,14 @@
       top: 0;
       z-index: 1000;
       box-shadow: 0 4px 16px rgba(15, 23, 42, 0.25);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+      will-change: transform;
+    }
+
+    .topbar.header-hidden {
+      transform: translateY(-108%);
+      box-shadow: none;
+      pointer-events: none;
     }
 
     .topbar-inner {
@@ -169,6 +177,20 @@
       flex-wrap: wrap;
       gap: 6px;
       align-items: center;
+    }
+
+    @media (max-width: 768px) {
+      .topbar-inner { padding: 9px 12px; gap: 7px; }
+      .brand h1 { font-size: 0.94rem; }
+      .verified-pill { display: none; }
+      .mode-tabs, .day-strip {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+      .mode-tabs::-webkit-scrollbar, .day-strip::-webkit-scrollbar { display: none; }
+      .mode-tab, .day-pill { white-space: nowrap; flex-shrink: 0; }
     }
 
     .day-pill {
@@ -991,6 +1013,110 @@
 
     .close-btn:hover { background: #e2e8f0; }
 
+    /* 우측 하단 플로팅 메뉴 & 맨위로 독 */
+    .floating-nav-dock {
+      position: fixed;
+      right: 16px;
+      bottom: 18px;
+      z-index: 1500;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .floating-nav-dock.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .floating-btn-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .fab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.32);
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    .fab-btn:hover { background: #1e293b; transform: translateY(-1px); }
+    .fab-btn:active { transform: scale(0.96); }
+    .fab-btn.fab-top { width: 42px; padding: 0; font-size: 1rem; background: rgba(37, 99, 235, 0.94); }
+    .fab-btn.fab-top:hover { background: #1d4ed8; }
+
+    .floating-quick-menu {
+      width: min(320px, calc(100vw - 32px));
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(10px);
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.28);
+      display: none;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .floating-quick-menu.open { display: flex; }
+
+    .fqm-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #475569;
+    }
+
+    .fqm-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .fqm-chip {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1e293b;
+      padding: 6px 6px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .fqm-chip:hover { background: #e2e8f0; }
+    .fqm-chip.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+
+    .fqm-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
     @media (max-width: 720px) {
       .food-cards-grid, .shelf-grid, .update-grid {
         grid-template-columns: 1fr;
@@ -1009,7 +1135,7 @@
 </head>
 <body>
 
-  <header class="topbar">
+  <header class="topbar" id="mainTopbar">
     <div class="topbar-inner">
       <div class="topbar-row">
         <div class="brand">
@@ -1035,6 +1161,15 @@
   <!-- 맛집 상세 모달 -->
   <div class="modal-backdrop" id="foodModalBackdrop" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="modal-panel" id="foodModalPanel"></div>
+  </div>
+
+  <!-- 우측 하단 플로팅 빠른 메뉴 & 맨위로 버튼 -->
+  <div class="floating-nav-dock" id="floatingNavDock">
+    <div class="floating-quick-menu" id="floatingQuickMenu"></div>
+    <div class="floating-btn-row">
+      <button type="button" class="fab-btn" id="btnFabMenu">☰ 메뉴</button>
+      <button type="button" class="fab-btn fab-top" id="btnFabTop" title="맨 위로 이동">↑</button>
+    </div>
   </div>
 
   <script src="data.js"></script>
@@ -1677,6 +1812,118 @@
     }
 
     renderAll();
+
+    // =========================================================================
+    // 스크롤 시 상단바 완전 자동 숨김 + 우측 하단 플로팅 빠른 메뉴 독
+    // =========================================================================
+    (function setupGuideAutoHideAndFab() {
+      const topbarEl = document.getElementById('mainTopbar');
+      const dockEl = document.getElementById('floatingNavDock');
+      const quickMenuEl = document.getElementById('floatingQuickMenu');
+      const btnFabMenu = document.getElementById('btnFabMenu');
+      const btnFabTop = document.getElementById('btnFabTop');
+      if (!topbarEl || !dockEl) return;
+
+      let lastY = window.scrollY || 0;
+      let ticking = false;
+
+      function renderGuideQuickMenu() {
+        const dayBtns = ITINERARY_DATA.map(d => {
+          const meta = DAY_COLORS[d.id] || { bg: '#2563eb', short: d.id, area: '' };
+          const active = currentDay === d.id && currentTab !== 'updates';
+          return `<button type="button" class="fqm-chip ${active ? 'active' : ''}" data-qday="${d.id}" style="${active ? `background:${meta.bg}; border-color:${meta.bg};` : ''}">${meta.short} · ${meta.area.split('·')[0]}</button>`;
+        }).join('');
+
+        quickMenuEl.innerHTML = `
+          <div class="fqm-title">
+            <span>⚡ 빠른 날짜 · 탭 전환</span>
+            <button type="button" id="btnFqmShowTopbar" style="border:none; background:none; color:#2563eb; font-weight:800; font-size:0.73rem; cursor:pointer;">상단바 보기 ▴</button>
+          </div>
+          <div class="fqm-grid">${dayBtns}</div>
+          <div class="fqm-actions">
+            <button type="button" class="fqm-chip" data-qtab="route" style="${currentTab === 'route' ? 'background:#0d9488; color:#fff; border-color:#0d9488;' : 'background:#f0fdfa; color:#0f766e; border-color:#99f6e4;'}">🚇 상세경로</button>
+            <button type="button" class="fqm-chip" data-qtab="food" style="${currentTab === 'food' ? 'background:#ea580c; color:#fff; border-color:#ea580c;' : 'background:#fff7ed; color:#9a3412; border-color:#fdba74;'}">🍜 추천맛집</button>
+            <button type="button" class="fqm-chip" data-qtab="updates" style="${currentTab === 'updates' ? 'background:#059669; color:#fff; border-color:#059669;' : 'background:#ecfdf5; color:#065f46; border-color:#6ee7b7;'}">🆕 최신변경</button>
+            <a class="fqm-chip" href="index.html?day=${currentDay === 'all' ? 'day1' : currentDay}" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe;">🗺️ 지도 플래너</a>
+          </div>
+        `;
+
+        quickMenuEl.querySelectorAll('[data-qday]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentDay = btn.dataset.qday;
+            if (currentTab === 'updates') currentTab = 'route';
+            focusStep = null;
+            quickMenuEl.classList.remove('open');
+            syncUrl();
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+
+        quickMenuEl.querySelectorAll('[data-qtab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentTab = btn.dataset.qtab;
+            focusStep = null;
+            if (currentTab === 'route' && currentDay === 'all') currentDay = 'day1';
+            quickMenuEl.classList.remove('open');
+            syncUrl();
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+
+        const showTopbarBtn = document.getElementById('btnFqmShowTopbar');
+        if (showTopbarBtn) {
+          showTopbarBtn.addEventListener('click', () => {
+            topbarEl.classList.remove('header-hidden');
+            quickMenuEl.classList.remove('open');
+          });
+        }
+      }
+
+      btnFabMenu.addEventListener('click', (e) => {
+        e.stopPropagation();
+        topbarEl.classList.remove('header-hidden');
+        const willOpen = !quickMenuEl.classList.contains('open');
+        if (willOpen) renderGuideQuickMenu();
+        quickMenuEl.classList.toggle('open', willOpen);
+      });
+
+      btnFabTop.addEventListener('click', () => {
+        quickMenuEl.classList.remove('open');
+        topbarEl.classList.remove('header-hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!dockEl.contains(e.target)) quickMenuEl.classList.remove('open');
+      });
+
+      window.addEventListener('scroll', () => {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(() => {
+          const y = window.scrollY || 0;
+          const delta = y - lastY;
+
+          if (y <= 60) {
+            topbarEl.classList.remove('header-hidden');
+            dockEl.classList.remove('visible');
+            quickMenuEl.classList.remove('open');
+          } else {
+            dockEl.classList.add('visible');
+            if (delta > 10 && y > 90) {
+              topbarEl.classList.add('header-hidden');
+              quickMenuEl.classList.remove('open');
+            } else if (delta < -14) {
+              topbarEl.classList.remove('header-hidden');
+            }
+          }
+          lastY = y;
+          ticking = false;
+        });
+      }, { passive: true });
+    })();
   </script>
 </body>
 </html>
