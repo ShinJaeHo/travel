@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🚇 도쿄 5박 6일 상세 이동 경로 & 구역별 추천 맛집 가이드</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --primary: #1e3a8a;
+      --primary-light: #dbeafe;
+      --accent: #0d9488;
+      --accent-light: #ccfbf1;
+      --food: #ea580c;
+      --food-light: #ffedd5;
+      --danger: #dc2626;
+      --success: #059669;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 56px;
+    }
+
+    /* 상단 고정 내비게이션 */
+    .topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.25);
+    }
+
+    .topbar-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .topbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      text-decoration: none;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      transition: all 0.15s;
+    }
+
+    .back-link:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .brand h1 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .verified-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      color: #a7f3d0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .verified-pill:hover {
+      background: rgba(16, 185, 129, 0.32);
+    }
+
+    /* 메인 모드 탭 */
+    .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mode-tab {
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .mode-tab:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+    }
+
+    .mode-tab.active {
+      background: #fff;
+      color: #0f172a;
+      border-color: #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .mode-tab.active-food {
+      background: linear-gradient(135deg, #ea580c, #dc2626);
+      color: #fff;
+      border-color: #fdba74;
+    }
+
+    .mode-tab.active-upd {
+      background: #059669;
+      color: #fff;
+      border-color: #6ee7b7;
+    }
+
+    /* 일자 선택 바 */
+    .day-strip-wrap {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .day-strip {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .day-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      font-size: 0.79rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .day-pill:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .day-pill .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .day-pill.active {
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+    }
+
+    .day-pill.active .dot {
+      background: #fff !important;
+    }
+
+    /* 메인 컨테이너 */
+    .container {
+      max-width: 1160px;
+      margin: 18px auto 0;
+      padding: 0 16px;
+    }
+
+    /* 일자 히어로 배너 */
+    .day-hero {
+      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+      border: 1px solid var(--border);
+      border-left: 6px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .day-hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .day-hero h2 {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .day-hero p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #e2e8f0;
+    }
+
+    .hero-badge.budget {
+      background: #f0fdfa;
+      color: #0f766e;
+      border-color: #99f6e4;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #1a73e8;
+      color: #fff;
+      text-decoration: none;
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover { background: #1558b0; }
+
+    .btn-food {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--food);
+      color: #fff;
+      text-decoration: none;
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-food:hover { background: #c2410c; }
+
+    /* =====================================================================
+       TAB 1: 상세 이동 경로 타임라인 (노선 배지 + 탑승법 + 주변 맛집)
+       ===================================================================== */
+    .journey-flow {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .stop-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 140px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .stop-block.highlighted {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18), var(--shadow);
+    }
+
+    .stop-block-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .stop-id-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .stop-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .stop-circle.hotel { background: #334155; }
+
+    .stop-title-wrap h3 {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .stop-time-pill {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #1d4ed8;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 1px 8px;
+      border-radius: 999px;
+      margin-top: 2px;
+    }
+
+    .stop-access-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 0.83rem;
+      color: #334155;
+      margin-bottom: 10px;
+    }
+
+    .stop-access-box strong { color: var(--primary); }
+
+    .stop-points {
+      padding-left: 18px;
+      font-size: 0.83rem;
+      color: #334155;
+      margin-bottom: 8px;
+    }
+
+    .stop-points li { margin-bottom: 4px; }
+
+    /* 도착/체류 구역 주변 인기 맛집 쉘프 */
+    .nearby-gourmet-shelf {
+      margin-top: 12px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .shelf-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+
+    .shelf-head h4 {
+      font-size: 0.86rem;
+      font-weight: 900;
+      color: #9a3412;
+    }
+
+    .shelf-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 9px;
+    }
+
+    .mini-food-card {
+      background: #fff;
+      border: 1px solid #fed7aa;
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .mini-food-card:hover {
+      border-color: var(--food);
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.13);
+      transform: translateY(-1px);
+    }
+
+    .mini-food-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .code-tag {
+      background: var(--food);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .price-tag {
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 0.69rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .mini-food-name {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .mini-food-sub {
+      font-size: 0.76rem;
+      color: #475569;
+      line-height: 1.45;
+    }
+
+    .mini-food-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed #fed7aa;
+      font-size: 0.73rem;
+      font-weight: 700;
+    }
+
+    /* 전철 · 도보 이동 커넥터 카드 */
+    .transit-leg-wrap {
+      position: relative;
+      padding: 14px 0 14px 28px;
+    }
+
+    .transit-leg-wrap::before {
+      content: "";
+      position: absolute;
+      left: 16px;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: repeating-linear-gradient(
+        to bottom,
+        var(--leg-color, #0d9488) 0px,
+        var(--leg-color, #0d9488) 9px,
+        transparent 9px,
+        transparent 15px
+      );
+      border-radius: 2px;
+    }
+
+    .transit-leg-card {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-left: 5px solid var(--leg-color, #0d9488);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    .transit-leg-card.return-leg {
+      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+      border-color: #93c5fd;
+    }
+
+    .leg-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .rail-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rail-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #fff;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      letter-spacing: -0.01em;
+    }
+
+    .leg-duration-pill {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #0f766e;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      padding: 3px 9px;
+      border-radius: 8px;
+    }
+
+    .route-track {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-size: 0.82rem;
+    }
+
+    .route-station {
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .route-arrow {
+      color: var(--leg-color, #0d9488);
+      font-weight: 900;
+      font-size: 0.85rem;
+    }
+
+    .leg-line-name {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .leg-detail-sub {
+      font-size: 0.8rem;
+      color: #475569;
+      margin-bottom: 8px;
+    }
+
+    .boarding-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .boarding-steps li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: #1e293b;
+    }
+
+    .step-bubble {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--leg-color, #0d9488);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .leg-food-preview {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding-top: 9px;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 0.77rem;
+    }
+
+    .leg-food-label {
+      font-weight: 800;
+      color: #9a3412;
+      white-space: nowrap;
+    }
+
+    .food-preview-chip {
+      background: #fff7ed;
+      color: #9a3412;
+      border: 1px solid #fdba74;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .food-preview-chip:hover {
+      background: #ffedd5;
+    }
+
+    /* =====================================================================
+       TAB 2: 구역별 추천 맛집 총정리
+       ===================================================================== */
+    .gourmet-toolbar {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 17px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 220px;
+      padding: 9px 13px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: var(--food);
+      box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.15);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .fchip {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+
+    .fchip:hover { background: #f8fafc; }
+    .fchip.active { background: var(--food); color: #fff; border-color: var(--food); }
+    .fchip.active-price { background: #b45309; color: #fff; border-color: #b45309; }
+
+    .zone-section {
+      margin-bottom: 22px;
+    }
+
+    .zone-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--text);
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    .zone-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+    }
+
+    .food-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 14px;
+    }
+
+    .full-food-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--food);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scroll-margin-top: 140px;
+    }
+
+    .full-food-card.highlighted {
+      box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.28), var(--shadow);
+    }
+
+    .food-spec-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.77rem;
+    }
+
+    .food-spec-grid .full-row { grid-column: 1 / -1; }
+    .food-spec-grid strong { color: #0f172a; }
+
+    .price-guide-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.77rem;
+      color: #451a03;
+    }
+
+    .price-guide-box h5 {
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: #92400e;
+      margin-bottom: 5px;
+    }
+
+    .price-guide-box ul {
+      padding-left: 16px;
+    }
+
+    .price-guide-box li { margin-bottom: 3px; }
+
+    .card-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 6px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .card-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+    }
+
+    .card-btn:hover { background: #e2e8f0; }
+    .card-btn.gmap { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .card-btn.route { background: #f0fdfa; color: #0f766e; border-color: #99f6e4; }
+    .card-btn.mapjump { background: #fff7ed; color: #9a3412; border-color: #fdba74; }
+
+    /* =====================================================================
+       TAB 3: 2026.12 최신 검증 업데이트 비교표
+       ===================================================================== */
+    .update-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .update-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 17px;
+      box-shadow: var(--shadow);
+      border-left: 5px solid #2563eb;
+    }
+
+    .update-card.sev-critical { border-left-color: #dc2626; }
+    .update-card.sev-warn { border-left-color: #d97706; }
+    .update-card.sev-ok { border-left-color: #059669; }
+
+    .upd-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .update-card h4 {
+      font-size: 0.94rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .diff-box {
+      font-size: 0.79rem;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .diff-old {
+      background: #fef2f2;
+      color: #991b1b;
+      padding: 6px 9px;
+      border-radius: 7px;
+    }
+
+    .diff-new {
+      background: #ecfdf5;
+      color: #065f46;
+      padding: 6px 9px;
+      border-radius: 7px;
+      font-weight: 600;
+    }
+
+    .fare-table-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .fare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+      margin-top: 10px;
+    }
+
+    .fare-table th, .fare-table td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+
+    .fare-table th {
+      background: #f1f5f9;
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    /* 모달 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-panel {
+      width: min(860px, 100%);
+      max-height: calc(100vh - 36px);
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 24px 56px rgba(15, 23, 42, 0.35);
+    }
+
+    .modal-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .close-btn {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .close-btn:hover { background: #e2e8f0; }
+
+    @media (max-width: 720px) {
+      .food-cards-grid, .shelf-grid, .update-grid {
+        grid-template-columns: 1fr;
+      }
+      .food-spec-grid {
+        grid-template-columns: 1fr;
+      }
+      .transit-leg-wrap {
+        padding-left: 18px;
+      }
+      .transit-leg-wrap::before {
+        left: 7px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-row">
+        <div class="brand">
+          <a class="back-link" href="index.html">← 🗺️ 지도 플래너</a>
+          <h1>🚇 도쿄 5박 6일 상세 이동 경로 &amp; 구역별 맛집 가이드</h1>
+        </div>
+        <button type="button" class="verified-pill" id="btnVerifiedPill">✅ 2026.12.24 최신 검증 반영 (6건 확인)</button>
+      </div>
+      <div class="mode-tabs">
+        <button type="button" class="mode-tab active" data-tab="route">🚇 상세 이동 경로 · 전철 · 주변 맛집</button>
+        <button type="button" class="mode-tab" data-tab="food">🍜 구역별 추천 맛집 총정리 (42곳)</button>
+        <button type="button" class="mode-tab" data-tab="updates">🆕 2026.12 최신 검증 업데이트</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="day-strip-wrap" id="dayStripWrap">
+    <div class="day-strip" id="dayStrip"></div>
+  </nav>
+
+  <main class="container" id="mainContainer"></main>
+
+  <!-- 맛집 상세 모달 -->
+  <div class="modal-backdrop" id="foodModalBackdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-panel" id="foodModalPanel"></div>
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    // URL 파라미터 파싱 (?day=day4&tab=route&step=3)
+    const urlParams = new URLSearchParams(window.location.search);
+    let currentTab = ['route', 'food', 'updates'].includes(urlParams.get('tab')) ? urlParams.get('tab') : 'route';
+    let currentDay = urlParams.get('day') || (currentTab === 'food' ? 'all' : 'day1');
+    if (currentTab === 'route' && currentDay === 'all') currentDay = 'day1';
+    let focusStep = urlParams.get('step') ? Number(urlParams.get('step')) : null;
+
+    let foodCategory = 'all';
+    let foodSearch = '';
+    let onlyWithPriceGuide = false;
+
+    const mainContainer = document.getElementById('mainContainer');
+    const dayStrip = document.getElementById('dayStrip');
+    const dayStripWrap = document.getElementById('dayStripWrap');
+    const foodModalBackdrop = document.getElementById('foodModalBackdrop');
+    const foodModalPanel = document.getElementById('foodModalPanel');
+
+    // 도쿄 실제 철도 노선 컬러 파서
+    function detectRailStyle(lineText) {
+      const t = lineText || '';
+      const chips = [];
+      let mainColor = '#0d9488';
+
+      if (/모노레일|MO01|MO11/.test(t)) {
+        chips.push({ label: '🚝 도쿄 모노레일 (MO)', bg: '#0068B7' });
+        mainColor = '#0068B7';
+      }
+      if (/요코스카|JO17|JO07/.test(t)) {
+        chips.push({ label: '🚆 JR 요코스카선 (JO)', bg: '#0066B3' });
+        mainColor = '#0066B3';
+      }
+      if (/도카이도|우에노도쿄|JT08/.test(t)) {
+        chips.push({ label: '🚆 JR 도카이도·우에노도쿄선 (JT)', bg: '#F68B1E' });
+        mainColor = '#E07010';
+      }
+      if (/에노덴|EN\d+/.test(t)) {
+        chips.push({ label: '🚃 에노덴 해안열차 (EN)', bg: '#007B43' });
+        mainColor = '#007B43';
+      }
+      if (/아사쿠사선|A09|A18/.test(t)) {
+        chips.push({ label: '🚇 도에이 아사쿠사선 (A)', bg: '#E85298' });
+        mainColor = '#D93B80';
+      }
+      if (/긴자선|G19|G16/.test(t)) {
+        chips.push({ label: '🚇 도쿄메트로 긴자선 (G)', bg: '#FF9500' });
+        mainColor = '#E68400';
+      }
+      if (/야마노테|JY\d+/.test(t)) {
+        chips.push({ label: '🚆 JR 야마노테선 (JY)', bg: '#65A30D' });
+        if (chips.length === 1) mainColor = '#65A30D';
+      }
+      if (/게이힌토호쿠|JK\d+/.test(t)) {
+        chips.push({ label: '🚆 JR 게이힌토호쿠선 (JK)', bg: '#0284C7' });
+        if (chips.length === 1) mainColor = '#0284C7';
+      }
+      if (chips.length === 0) {
+        chips.push({ label: '🚶 도보 이동', bg: '#0d9488' });
+        mainColor = '#0d9488';
+      }
+      return { chips, mainColor, isWalk: chips.length === 1 && chips[0].label.includes('도보') };
+    }
+
+    function buildSegmentGoogleMapsUrl(fromStop, toStop, isWalk) {
+      const params = new URLSearchParams({
+        api: '1',
+        origin: `${fromStop.lat},${fromStop.lng}`,
+        destination: `${toStop.lat},${toStop.lng}`,
+        travelmode: isWalk ? 'walking' : 'transit'
+      });
+      return `https://www.google.com/maps/dir/?${params.toString()}`;
+    }
+
+    function syncUrl() {
+      const params = new URLSearchParams();
+      params.set('tab', currentTab);
+      if (currentDay) params.set('day', currentDay);
+      if (focusStep !== null && !Number.isNaN(focusStep)) params.set('step', String(focusStep));
+      window.history.replaceState(null, '', `?${params.toString()}`);
+    }
+
+    // 상단 모드 탭 클릭
+    document.querySelectorAll('.mode-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentTab = btn.dataset.tab;
+        focusStep = null;
+        if (currentTab === 'route' && currentDay === 'all') currentDay = 'day1';
+        syncUrl();
+        renderAll();
+      });
+    });
+
+    document.getElementById('btnVerifiedPill').addEventListener('click', () => {
+      currentTab = 'updates';
+      focusStep = null;
+      syncUrl();
+      renderAll();
+    });
+
+    // 모달 제어
+    function openFoodModal(day, stop, food) {
+      const code = `${stop.step}-${food.rank}`;
+      const meta = DAY_COLORS[day.id] || { bg: '#ea580c', short: day.id.toUpperCase() };
+      const pg = food.priceGuide;
+      const pgHtml = pg ? `
+        <div class="price-guide-box" style="margin-top:12px;">
+          <h5>💰 이용 방식 · 어린이 가격 · 주요 메뉴 가격표 (세금 포함)</h5>
+          <ul>
+            <li><strong>주문 / 뷔페 여부:</strong> ${pg.style}</li>
+            <li><strong>뷔페 · 코스 · 세트:</strong> ${pg.buffetOrCourse}</li>
+            <li><strong>어린이 가격 · 혜택:</strong> ${pg.kidsPrice}</li>
+            <li><strong>단품 주요 메뉴:</strong> ${pg.alacarte}</li>
+          </ul>
+        </div>
+      ` : '';
+
+      foodModalPanel.innerHTML = `
+        <div class="modal-head">
+          <div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+              <span class="code-tag" style="background:${meta.bg};">${day.label} · ${code}</span>
+              <span class="code-tag" style="background:#f1f5f9; color:#334155;">${food.genre}</span>
+            </div>
+            <h2 style="font-size:1.15rem; font-weight:900;">${food.name}</h2>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <a class="btn-primary" href="${food.googleMapsUrl}" target="_blank" rel="noopener noreferrer">📍 구글맵 열기 ↗</a>
+            <a class="btn-food" href="index.html?day=${day.id}&food=${code}">🗺️ 지도 핀 보기</a>
+            <button type="button" class="close-btn" onclick="closeFoodModal()">✕ 닫기</button>
+          </div>
+        </div>
+        <div class="food-spec-grid">
+          <div><strong>💴 예상 예산:</strong> ${food.budget}</div>
+          <div><strong>⏰ 영업시간:</strong> ${food.hours}</div>
+          <div class="full-row"><strong>🍽️ 대표 메뉴:</strong> ${food.signature}</div>
+          <div class="full-row"><strong>📍 연계 구역:</strong> 동선 ${stop.step}번 (${stop.name}) 인근</div>
+          <div class="full-row"><strong>💡 위치 · 방문 팁:</strong> ${food.note}</div>
+        </div>
+        ${pgHtml}
+        <div style="margin-top:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:11px 13px; font-size:0.84rem; color:#334155;">
+          <strong style="color:#0f172a;">⭐ 방문자 리뷰 핵심 요약</strong>
+          <p style="margin-top:4px;">${food.reviewSummary}</p>
+        </div>
+      `;
+      foodModalPanel.scrollTop = 0;
+      foodModalBackdrop.classList.add('open');
+      foodModalBackdrop.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeFoodModal() {
+      foodModalBackdrop.classList.remove('open');
+      foodModalBackdrop.setAttribute('aria-hidden', 'true');
+    }
+    window.closeFoodModal = closeFoodModal;
+
+    foodModalBackdrop.addEventListener('click', (e) => {
+      if (e.target === foodModalBackdrop) closeFoodModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && foodModalBackdrop.classList.contains('open')) closeFoodModal();
+    });
+
+    function jumpToRouteStep(dayId, stepNum) {
+      currentTab = 'route';
+      currentDay = dayId;
+      focusStep = stepNum;
+      syncUrl();
+      renderAll();
+    }
+    window.jumpToRouteStep = jumpToRouteStep;
+
+    function openFoodByKey(key) {
+      const entry = getAllFoodEntries().find(e => e.key === key);
+      if (entry) openFoodModal(entry.day, entry.stop, entry.food);
+    }
+    window.openFoodByKey = openFoodByKey;
+
+    function renderTopControls() {
+      document.querySelectorAll('.mode-tab').forEach(btn => {
+        btn.classList.remove('active', 'active-food', 'active-upd');
+        if (btn.dataset.tab === currentTab) {
+          if (currentTab === 'food') btn.classList.add('active-food');
+          else if (currentTab === 'updates') btn.classList.add('active-upd');
+          else btn.classList.add('active');
+        }
+      });
+
+      if (currentTab === 'updates') {
+        dayStripWrap.style.display = 'none';
+        return;
+      }
+      dayStripWrap.style.display = 'block';
+
+      const allCount = getAllFoodEntries().length;
+      let html = '';
+      if (currentTab === 'food') {
+        html += `<button type="button" class="day-pill ${currentDay === 'all' ? 'active' : ''}" data-day="all" style="${currentDay === 'all' ? 'background:#0f172a;' : ''}"><span class="dot" style="background:#0f172a;"></span>전체 6일 (${allCount}곳)</button>`;
+      }
+      ITINERARY_DATA.forEach(d => {
+        const meta = DAY_COLORS[d.id];
+        const isAct = currentDay === d.id;
+        const fCount = d.stops.reduce((s, st) => s + (st.foods || []).length, 0);
+        html += `
+          <button type="button" class="day-pill ${isAct ? 'active' : ''}" data-day="${d.id}" style="${isAct ? `background:${meta.bg};` : ''}">
+            <span class="dot" style="background:${meta.bg};"></span>
+            ${d.label} · ${meta.area} ${currentTab === 'food' ? `(${fCount})` : ''}
+          </button>
+        `;
+      });
+      dayStrip.innerHTML = html;
+
+      dayStrip.querySelectorAll('.day-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentDay = btn.dataset.day;
+          focusStep = null;
+          syncUrl();
+          renderAll();
+        });
+      });
+    }
+
+    // =========================================================================
+    // TAB 1 RENDER: 상세 이동 경로 · 전철 · 주변 맛집
+    // =========================================================================
+    function renderRouteTab() {
+      const day = ITINERARY_DATA.find(d => d.id === currentDay) || ITINERARY_DATA[0];
+      const meta = DAY_COLORS[day.id];
+      const dayFoods = day.stops.reduce((s, st) => s + (st.foods || []).length, 0);
+
+      // 당일 이용 전철 노선 요약 추출
+      const usedLines = new Set();
+      day.stops.forEach(st => {
+        [st.transitToNext, st.returnTransit].filter(Boolean).forEach(tr => {
+          const rs = detectRailStyle(tr.line);
+          if (!rs.isWalk) rs.chips.forEach(c => usedLines.add(c.label));
+        });
+      });
+
+      const dayOrigin = day.stops[0];
+      const dayDest = day.stops[day.stops.length - 1];
+      const waypoints = day.stops.slice(1, -1).map(s => `${s.lat},${s.lng}`).join('|');
+      const gParams = new URLSearchParams({
+        api: '1',
+        origin: `${dayOrigin.lat},${dayOrigin.lng}`,
+        destination: `${dayDest.lat},${dayDest.lng}`,
+        travelmode: 'transit'
+      });
+      if (waypoints) gParams.set('waypoints', waypoints);
+      const dayGoogleMapsUrl = `https://www.google.com/maps/dir/?${gParams.toString()}`;
+
+      let flowHtml = '';
+
+      day.stops.forEach((stop, idx) => {
+        const nextStop = idx < day.stops.length - 1 ? day.stops[idx + 1] : null;
+        const sd = stop.spotDetail || {};
+        const foods = stop.foods || [];
+        const isHighlighted = focusStep === stop.step;
+
+        // 1. 스팟(체류 구역) 카드 + 주변 인기 맛집 쉘프
+        const foodsShelfHtml = foods.length > 0 ? `
+          <div class="nearby-gourmet-shelf">
+            <div class="shelf-head">
+              <h4>🍽️ 이 구역 주변 추천 인기 맛집 (${foods.length}곳 · 클릭 시 상세/가격표)</h4>
+              <button type="button" class="card-btn mapjump" onclick="currentTab='food'; currentDay='${day.id}'; focusStep=${stop.step}; syncUrl(); renderAll();">전체 맛집 탭에서 비교 ↗</button>
+            </div>
+            <div class="shelf-grid">
+              ${foods.map(f => {
+                const key = `${day.id}-${stop.step}-${f.rank}`;
+                return `
+                  <div class="mini-food-card" onclick="openFoodByKey('${key}')">
+                    <div>
+                      <div class="mini-food-top">
+                        <span class="code-tag" style="background:${meta.bg};">${stop.step}-${f.rank}</span>
+                        <span style="font-size:0.72rem; font-weight:700; color:#9a3412;">${f.genre}</span>
+                        ${f.priceGuide ? '<span class="price-tag">💰 상세가격표</span>' : ''}
+                      </div>
+                      <div class="mini-food-name" style="margin-top:4px;">${f.name}</div>
+                      <div class="mini-food-sub" style="margin-top:3px;">
+                        🍽️ ${f.signature}<br>
+                        💴 ${f.budget} · ⏰ ${f.hours}
+                      </div>
+                    </div>
+                    <div class="mini-food-footer">
+                      <span style="color:#ea580c;">📖 상세·가격·리뷰 보기</span>
+                      <a href="${f.googleMapsUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();" style="color:#1d4ed8; text-decoration:none;">구글맵 ↗</a>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        ` : '';
+
+        flowHtml += `
+          <article class="stop-block ${isHighlighted ? 'highlighted' : ''}" id="route-step-${stop.step}">
+            <div class="stop-block-head">
+              <div class="stop-id-group">
+                <div class="stop-circle ${stop.isHotel ? 'hotel' : ''}" style="${stop.isHotel ? '' : `background:${meta.bg};`}">${stop.isHotel ? '숙' : stop.step}</div>
+                <div class="stop-title-wrap">
+                  <h3>${stop.name}</h3>
+                  <span class="stop-time-pill">🕒 ${stop.time}</span>
+                </div>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <a class="card-btn gmap" href="${stop.googleMapsUrl}" target="_blank" rel="noopener noreferrer">📍 구글맵 ↗</a>
+                <a class="card-btn mapjump" href="index.html?day=${day.id}&step=${stop.step}">🗺️ 지도 보기</a>
+              </div>
+            </div>
+            <div class="stop-access-box">
+              <strong>🚪 출구 · 접근 위치:</strong> ${sd.access || stop.desc}
+            </div>
+            ${(sd.highlights && sd.highlights.length > 0) ? `
+              <ul class="stop-points">
+                ${sd.highlights.map(h => `<li>${h}</li>`).join('')}
+              </ul>
+            ` : ''}
+            ${foodsShelfHtml}
+          </article>
+        `;
+
+        // 2. 다음 장소로 이동하는 전철/도보 커넥터 카드
+        if (stop.transitToNext && nextStop) {
+          const tr = stop.transitToNext;
+          const rs = detectRailStyle(tr.line);
+          const segMapUrl = buildSegmentGoogleMapsUrl(stop, nextStop, rs.isWalk);
+          const nextFoods = nextStop.foods || [];
+
+          flowHtml += `
+            <div class="transit-leg-wrap" style="--leg-color:${rs.mainColor};">
+              <div class="transit-leg-card">
+                <div class="leg-header">
+                  <div class="rail-badges">
+                    ${rs.chips.map(c => `<span class="rail-chip" style="background:${c.bg};">${c.label}</span>`).join('')}
+                    <span class="leg-duration-pill">⏱️ ${tr.duration}</span>
+                  </div>
+                  <a class="card-btn gmap" href="${segMapUrl}" target="_blank" rel="noopener noreferrer">🗺️ 이 구간 구글맵 길찾기 ↗</a>
+                </div>
+                <div class="route-track">
+                  <span class="route-station">${stop.isHotel ? '🏨 거점 숙소' : `📍 ${stop.step}번`} (${stop.name.split('(')[0].trim()})</span>
+                  <span class="route-arrow">━━▶</span>
+                  <span class="route-station">🎯 ${nextStop.step}번 (${nextStop.name.split('(')[0].trim()})</span>
+                </div>
+                <div class="leg-line-name">${tr.line}</div>
+                <div class="leg-detail-sub">${tr.detail}</div>
+                <ul class="boarding-steps">
+                  ${(tr.howToRide || []).map((stText, sIdx) => `
+                    <li>
+                      <span class="step-bubble">${sIdx + 1}</span>
+                      <span>${stText}</span>
+                    </li>
+                  `).join('')}
+                </ul>
+                ${nextFoods.length > 0 ? `
+                  <div class="leg-food-preview">
+                    <span class="leg-food-label">🔥 도착 구역(${nextStop.step}번) 인기 맛집:</span>
+                    ${nextFoods.map(nf => `
+                      <button type="button" class="food-preview-chip" onclick="openFoodByKey('${day.id}-${nextStop.step}-${nf.rank}')">
+                        [${nextStop.step}-${nf.rank}] ${nf.name.split('(')[0].trim()} ↗
+                      </button>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }
+
+        // 3. 하루 마지막 일정의 숙소 복귀 전철 가이드 (returnTransit)
+        if (stop.returnTransit) {
+          const rt = stop.returnTransit;
+          const rs = detectRailStyle(rt.line);
+          const returnMapUrl = buildSegmentGoogleMapsUrl(stop, HOTEL_BASE, false);
+
+          flowHtml += `
+            <div class="transit-leg-wrap" style="--leg-color:${rs.mainColor};">
+              <div class="transit-leg-card return-leg">
+                <div class="leg-header">
+                  <div class="rail-badges">
+                    <span class="rail-chip" style="background:#334155;">🏨 숙소 복귀 경로</span>
+                    ${rs.chips.map(c => `<span class="rail-chip" style="background:${c.bg};">${c.label}</span>`).join('')}
+                    <span class="leg-duration-pill">⏱️ ${rt.duration}</span>
+                  </div>
+                  <a class="card-btn gmap" href="${returnMapUrl}" target="_blank" rel="noopener noreferrer">🗺️ 숙소 복귀 길찾기 ↗</a>
+                </div>
+                <div class="route-track">
+                  <span class="route-station">📍 ${stop.step}번 (${stop.name.split('(')[0].trim()})</span>
+                  <span class="route-arrow">━━▶</span>
+                  <span class="route-station">🏨 ${HOTEL_BASE.name} (JR 하마마쓰초역 JY28)</span>
+                </div>
+                <div class="leg-line-name">${rt.line}</div>
+                <div class="leg-detail-sub">${rt.detail}</div>
+                <ul class="boarding-steps">
+                  ${(rt.howToRide || []).map((stText, sIdx) => `
+                    <li>
+                      <span class="step-bubble">${sIdx + 1}</span>
+                      <span>${stText}</span>
+                    </li>
+                  `).join('')}
+                </ul>
+              </div>
+            </div>
+          `;
+        }
+      });
+
+      mainContainer.innerHTML = `
+        <section class="day-hero" style="border-left-color:${meta.bg};">
+          <div class="day-hero-top">
+            <div>
+              <h2>${day.title}</h2>
+              <p>${day.subtitle}</p>
+            </div>
+            <div class="hero-actions">
+              <a class="btn-primary" href="${dayGoogleMapsUrl}" target="_blank" rel="noopener noreferrer">🗺️ 당일 전체 구글맵 ↗</a>
+              <button type="button" class="btn-food" onclick="currentTab='food'; currentDay='${day.id}'; focusStep=null; syncUrl(); renderAll();">🍜 이 날 맛집 ${dayFoods}곳 모아보기</button>
+            </div>
+          </div>
+          <div class="hero-badges">
+            <span class="hero-badge budget">${day.budgetSummary}</span>
+            ${[...usedLines].map(l => `<span class="hero-badge">${l}</span>`).join('')}
+          </div>
+        </section>
+
+        <section class="journey-flow">
+          ${flowHtml}
+        </section>
+      `;
+
+      if (focusStep !== null) {
+        const el = document.getElementById(`route-step-${focusStep}`);
+        if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+      }
+    }
+
+    // =========================================================================
+    // TAB 2 RENDER: 구역별 추천 맛집 총정리
+    // =========================================================================
+    function renderFoodTab() {
+      const allEntries = getAllFoodEntries();
+      const catObj = FOOD_CATEGORIES.find(c => c.id === foodCategory) || FOOD_CATEGORIES[0];
+      const q = foodSearch.trim().toLowerCase();
+
+      const filtered = allEntries.filter(entry => {
+        if (currentDay !== 'all' && entry.day.id !== currentDay) return false;
+        if (!catObj.test(entry.food)) return false;
+        if (onlyWithPriceGuide && !entry.food.priceGuide) return false;
+        if (q) {
+          const hay = [
+            entry.day.label, entry.dayMeta.area, entry.stop.name,
+            entry.food.name, entry.food.genre, entry.food.signature,
+            entry.food.budget, entry.food.note, entry.food.reviewSummary,
+            entry.food.priceGuide ? Object.values(entry.food.priceGuide).join(' ') : ''
+          ].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      // 일자별 그룹핑
+      const groups = [];
+      ITINERARY_DATA.forEach(d => {
+        const items = filtered.filter(e => e.day.id === d.id);
+        if (items.length > 0) groups.push({ day: d, meta: DAY_COLORS[d.id], items });
+      });
+
+      const groupsHtml = groups.length === 0 ? `
+        <div style="background:#fff; border:1px solid var(--border); border-radius:var(--radius); padding:40px 20px; text-align:center; color:#64748b;">
+          조건에 맞는 추천 맛집이 없습니다. 검색어 또는 필터를 초기화해 주세요.
+        </div>
+      ` : groups.map(g => `
+        <section class="zone-section">
+          <div class="zone-title">
+            <span class="zone-dot" style="background:${g.meta.bg};"></span>
+            <span>${g.day.label} · ${g.meta.area} (${g.items.length}곳)</span>
+            <button type="button" class="card-btn route" style="margin-left:auto;" onclick="jumpToRouteStep('${g.day.id}', 0)">🚇 이 날 전철 경로 보기</button>
+          </div>
+          <div class="food-cards-grid">
+            ${g.items.map(entry => {
+              const { day, stop, food, code, dayMeta } = entry;
+              const isHl = focusStep !== null && currentDay === day.id && stop.step === focusStep;
+              const pg = food.priceGuide;
+              return `
+                <article class="full-food-card ${isHl ? 'highlighted' : ''}" id="food-step-${day.id}-${stop.step}" style="border-top-color:${dayMeta.bg};">
+                  <div>
+                    <div class="mini-food-top" style="margin-bottom:5px;">
+                      <span class="code-tag" style="background:${dayMeta.bg};">${dayMeta.short} · ${code}</span>
+                      <span style="font-size:0.74rem; font-weight:700; color:#64748b;">동선 ${stop.step}번 (${stop.time})</span>
+                      ${pg ? '<span class="price-tag">💰 상세가격표</span>' : ''}
+                    </div>
+                    <h3 style="font-size:0.98rem; font-weight:900; color:#0f172a;">${food.name}</h3>
+                    <div style="font-size:0.78rem; font-weight:700; color:#9a3412; margin-top:2px;">${food.genre}</div>
+                  </div>
+                  <div class="food-spec-grid">
+                    <div><strong>💴 예산:</strong> ${food.budget}</div>
+                    <div><strong>⏰ 영업:</strong> ${food.hours}</div>
+                    <div class="full-row"><strong>🍽️ 대표 메뉴:</strong> ${food.signature}</div>
+                    <div class="full-row"><strong>📍 위치 · 팁:</strong> ${food.note}</div>
+                  </div>
+                  ${pg ? `
+                    <div class="price-guide-box">
+                      <h5>💰 이용 방식 · 어린이 · 단품 가격표</h5>
+                      <ul>
+                        <li><strong>방식:</strong> ${pg.style}</li>
+                        <li><strong>코스/뷔페:</strong> ${pg.buffetOrCourse}</li>
+                        <li><strong>어린이:</strong> ${pg.kidsPrice}</li>
+                        <li><strong>단품:</strong> ${pg.alacarte}</li>
+                      </ul>
+                    </div>
+                  ` : ''}
+                  <div style="font-size:0.79rem; color:#475569; line-height:1.45;">
+                    ⭐ ${food.reviewSummary}
+                  </div>
+                  <div class="card-btn-row">
+                    <a class="card-btn gmap" href="${food.googleMapsUrl}" target="_blank" rel="noopener noreferrer">📍 구글맵 ↗</a>
+                    <button type="button" class="card-btn route" onclick="jumpToRouteStep('${day.id}', ${stop.step})">🚇 가는 전철 보기</button>
+                    <a class="card-btn mapjump" href="index.html?day=${day.id}&food=${code}">🗺️ 지도 핀 보기 ↗</a>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `).join('');
+
+      // 검색창 포커스를 유지하기 위해 툴바가 이미 있으면 결과 영역만 갱신
+      const existingResults = document.getElementById('gourmetResultsWrap');
+      if (existingResults && document.getElementById('gourmetSearchInput')) {
+        document.getElementById('gourmetCountBadge').textContent = `표시 중 ${filtered.length} / 전체 ${allEntries.length}곳`;
+        existingResults.innerHTML = groupsHtml;
+      } else {
+        mainContainer.innerHTML = `
+          <section class="gourmet-toolbar">
+            <div class="search-row">
+              <input type="text" id="gourmetSearchInput" class="search-box" placeholder="🔍 식당명·메뉴·구역 검색 (예: 야키니쿠, 마이센, 토마토, 어린이, 긴자, 카이센동)" value="${foodSearch.replace(/"/g, '&quot;')}" />
+              <span id="gourmetCountBadge" style="font-size:0.8rem; font-weight:800; color:#9a3412; background:#fff7ed; border:1px solid #fdba74; padding:6px 11px; border-radius:9px; white-space:nowrap;">표시 중 ${filtered.length} / 전체 ${allEntries.length}곳</span>
+            </div>
+            <div class="chip-row" id="gourmetCatRow">
+              ${FOOD_CATEGORIES.map(c => `<button type="button" class="fchip ${foodCategory === c.id ? 'active' : ''}" data-cat="${c.id}">${c.label}</button>`).join('')}
+              <button type="button" class="fchip ${onlyWithPriceGuide ? 'active-price' : ''}" id="btnOnlyPrice">💰 상세 가격표만</button>
+            </div>
+          </section>
+          <div id="gourmetResultsWrap">${groupsHtml}</div>
+        `;
+
+        document.getElementById('gourmetSearchInput').addEventListener('input', (e) => {
+          foodSearch = e.target.value;
+          renderFoodTab();
+        });
+
+        document.querySelectorAll('#gourmetCatRow .fchip[data-cat]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            foodCategory = btn.dataset.cat;
+            document.querySelectorAll('#gourmetCatRow .fchip[data-cat]').forEach(b => b.classList.toggle('active', b === btn));
+            renderFoodTab();
+          });
+        });
+
+        document.getElementById('btnOnlyPrice').addEventListener('click', (e) => {
+          onlyWithPriceGuide = !onlyWithPriceGuide;
+          e.currentTarget.classList.toggle('active-price', onlyWithPriceGuide);
+          renderFoodTab();
+        });
+      }
+
+      if (focusStep !== null && currentDay !== 'all') {
+        const target = document.getElementById(`food-step-${currentDay}-${focusStep}`);
+        if (target) setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+      }
+    }
+
+    // =========================================================================
+    // TAB 3 RENDER: 2026.12 최신 검증 업데이트 비교표
+    // =========================================================================
+    function renderUpdatesTab() {
+      mainContainer.innerHTML = `
+        <section class="day-hero" style="border-left-color:#059669;">
+          <div class="day-hero-top">
+            <div>
+              <h2>✅ ${LAST_VERIFIED_DATE} 기준 2027년 1월 도쿄 최신 정보 비교 · 업데이트 완료</h2>
+              <p>2026년 3월 JR 동일본 운임 개정, 하네다 T2 Suica 발급 정책 변경, 2027년 1월 시설 영업시간·요금을 공식 출처로 전수 비교해 반영했습니다.</p>
+            </div>
+            <div class="hero-actions">
+              <button type="button" class="btn-primary" onclick="currentTab='route'; currentDay='day1'; syncUrl(); renderAll();">🚇 최신 반영 경로 보기</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="update-grid">
+          ${LATEST_UPDATES.map(u => `
+            <article class="update-card sev-${u.severity}">
+              <span class="upd-tag">${u.tag}</span>
+              <h4>${u.title}</h4>
+              <div class="diff-box">
+                <div class="diff-old"><strong>기존:</strong> ${u.before}</div>
+                <div class="diff-new"><strong>최신(${LAST_VERIFIED_DATE}):</strong> ${u.after}</div>
+                <div style="color:#475569; margin-top:2px;">📌 ${u.impact}</div>
+              </div>
+            </article>
+          `).join('')}
+        </section>
+
+        <section class="fare-table-card">
+          <h3 style="font-size:1rem; font-weight:900; color:var(--primary);">🚆 2026.03.14 개정 JR 동일본 주요 이동 구간 IC 요금 비교표 (성인 / 초5 소아)</h3>
+          <p style="font-size:0.8rem; color:#64748b; margin-top:3px;">※ 야마노테선·전차특정구간이 간선(幹線) 운임으로 통합되어 2026년 3월 14일부터 아래 최신 IC 요금이 적용됩니다.</p>
+          <div style="overflow-x:auto;">
+            <table class="fare-table">
+              <thead>
+                <tr>
+                  <th>일자</th>
+                  <th>이용 구간 (JR 동일본)</th>
+                  <th>기존 IC (성인)</th>
+                  <th>2026~2027 최신 IC (성인 / 초5 소아)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Day 1</td><td>하마마쓰초 ↔ 도쿄역 (편도)</td><td>167엔</td><td><strong>199엔 / 99엔</strong> (왕복 398엔)</td></tr>
+                <tr><td>Day 2</td><td>하마마쓰초 → 가마쿠라</td><td>824엔 → 개정 반영됨</td><td><strong>902엔 / 451엔</strong> (4인 3,157엔)</td></tr>
+                <tr><td>Day 2</td><td>후지사와 → 하마마쓰초</td><td>858엔</td><td><strong>902엔 / 451엔</strong> (4인 3,157엔)</td></tr>
+                <tr><td>Day 3</td><td>우에노 → 하마마쓰초</td><td>178엔</td><td><strong>209엔 / 104엔</strong></td></tr>
+                <tr><td>Day 4</td><td>하마마쓰초 → 시부야 / 시부야 → 하라주쿠</td><td>208엔 / 146엔</td><td><strong>209엔 / 155엔</strong> (소아 104 / 77엔)</td></tr>
+                <tr><td>Day 4</td><td>하라주쿠 → 하마마쓰초</td><td>208엔</td><td><strong>253엔 / 126엔</strong></td></tr>
+                <tr><td>Day 5</td><td>하마마쓰초 → 이케부쿠로</td><td>274엔</td><td><strong>341엔 / 170엔</strong> (+67엔 최대 인상)</td></tr>
+                <tr><td>Day 5</td><td>이케부쿠로 → 아키하바라 / 아키바 → 하마마쓰초</td><td>208엔 / 167엔</td><td><strong>253엔 / 199엔</strong> (소아 126 / 99엔)</td></tr>
+                <tr><td>Day 6</td><td>하마마쓰초 ↔ 신바시 (편도)</td><td>146엔</td><td><strong>155엔 / 77엔</strong> (왕복 310엔)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderAll() {
+      renderTopControls();
+      if (currentTab === 'route') renderRouteTab();
+      else if (currentTab === 'food') renderFoodTab();
+      else renderUpdatesTab();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
