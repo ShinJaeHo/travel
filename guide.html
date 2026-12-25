@@ -1139,7 +1139,8 @@
     <div class="topbar-inner">
       <div class="topbar-row">
         <div class="brand">
-          <a class="back-link" href="index.html">← 🗺️ 지도 플래너</a>
+          <a class="back-link" href="index.html">← ✨ 확정 일정표</a>
+          <a class="back-link" href="planner.html">🗺️ 대안·지도</a>
           <h1>🚇 도쿄 5박 6일 상세 이동 경로 &amp; 구역별 맛집 가이드</h1>
         </div>
         <button type="button" class="verified-pill" id="btnVerifiedPill">✅ 2026.12.24 최신 검증 반영 (6건 확인)</button>
@@ -1300,7 +1301,7 @@
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <a class="btn-primary" href="${food.googleMapsUrl}" target="_blank" rel="noopener noreferrer">📍 구글맵 열기 ↗</a>
-            <a class="btn-food" href="index.html?day=${day.id}&food=${code}">🗺️ 지도 핀 보기</a>
+            <a class="btn-food" href="planner.html?day=${day.id}&food=${code}">🗺️ 지도 핀 보기</a>
             <button type="button" class="close-btn" onclick="closeFoodModal()">✕ 닫기</button>
           </div>
         </div>
@@ -1478,7 +1479,7 @@
               </div>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
                 <a class="card-btn gmap" href="${stop.googleMapsUrl}" target="_blank" rel="noopener noreferrer">📍 구글맵 ↗</a>
-                <a class="card-btn mapjump" href="index.html?day=${day.id}&step=${stop.step}">🗺️ 지도 보기</a>
+                <a class="card-btn mapjump" href="planner.html?day=${day.id}&step=${stop.step}">🗺️ 지도 보기</a>
               </div>
             </div>
             <div class="stop-access-box">
@@ -1688,7 +1689,7 @@
                   <div class="card-btn-row">
                     <a class="card-btn gmap" href="${food.googleMapsUrl}" target="_blank" rel="noopener noreferrer">📍 구글맵 ↗</a>
                     <button type="button" class="card-btn route" onclick="jumpToRouteStep('${day.id}', ${stop.step})">🚇 가는 전철 보기</button>
-                    <a class="card-btn mapjump" href="index.html?day=${day.id}&food=${code}">🗺️ 지도 핀 보기 ↗</a>
+                    <a class="card-btn mapjump" href="planner.html?day=${day.id}&food=${code}">🗺️ 지도 핀 보기 ↗</a>
                   </div>
                 </article>
               `;
@@ -1839,12 +1840,13 @@
             <span>⚡ 빠른 날짜 · 탭 전환</span>
             <button type="button" id="btnFqmShowTopbar" style="border:none; background:none; color:#2563eb; font-weight:800; font-size:0.73rem; cursor:pointer;">상단바 보기 ▴</button>
           </div>
+          <a class="fqm-chip" href="index.html${currentDay !== 'all' ? `?day=${currentDay}` : ''}" style="background:linear-gradient(135deg,#4f46e5,#7c3aed); color:#fff; border-color:#4f46e5;">← ✨ 확정 일정표 (메인)</a>
           <div class="fqm-grid">${dayBtns}</div>
           <div class="fqm-actions">
             <button type="button" class="fqm-chip" data-qtab="route" style="${currentTab === 'route' ? 'background:#0d9488; color:#fff; border-color:#0d9488;' : 'background:#f0fdfa; color:#0f766e; border-color:#99f6e4;'}">🚇 상세경로</button>
             <button type="button" class="fqm-chip" data-qtab="food" style="${currentTab === 'food' ? 'background:#ea580c; color:#fff; border-color:#ea580c;' : 'background:#fff7ed; color:#9a3412; border-color:#fdba74;'}">🍜 추천맛집</button>
             <button type="button" class="fqm-chip" data-qtab="updates" style="${currentTab === 'updates' ? 'background:#059669; color:#fff; border-color:#059669;' : 'background:#ecfdf5; color:#065f46; border-color:#6ee7b7;'}">🆕 최신변경</button>
-            <a class="fqm-chip" href="index.html?day=${currentDay === 'all' ? 'day1' : currentDay}" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe;">🗺️ 지도 플래너</a>
+            <a class="fqm-chip" href="planner.html?day=${currentDay === 'all' ? 'day1' : currentDay}" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe;">🗺️ 대안·지도</a>
           </div>
         `;
 
