@@ -1147,7 +1147,7 @@
       </div>
       <div class="mode-tabs">
         <button type="button" class="mode-tab active" data-tab="route">🚇 상세 이동 경로 · 전철 · 주변 맛집</button>
-        <button type="button" class="mode-tab" data-tab="food">🍜 구역별 추천 맛집 총정리 (42곳)</button>
+        <button type="button" class="mode-tab" data-tab="food" id="tabBtnFood">🍜 구역별 추천 맛집 총정리 (52곳)</button>
         <button type="button" class="mode-tab" data-tab="updates">🆕 2026.12 최신 검증 업데이트</button>
       </div>
     </div>
@@ -1191,6 +1191,9 @@
     const dayStripWrap = document.getElementById('dayStripWrap');
     const foodModalBackdrop = document.getElementById('foodModalBackdrop');
     const foodModalPanel = document.getElementById('foodModalPanel');
+    const totalFoodCount = ITINERARY_DATA.reduce((acc, d) => acc + d.stops.reduce((sAcc, s) => sAcc + (s.foods ? s.foods.length : 0), 0), 0);
+    const tabBtnFoodEl = document.getElementById('tabBtnFood');
+    if (tabBtnFoodEl) tabBtnFoodEl.textContent = `🍜 구역별 추천 맛집 총정리 (${totalFoodCount}곳)`;
 
     // 도쿄 실제 철도 노선 컬러 파서
     function detectRailStyle(lineText) {

@@ -1,11 +1,11 @@
 /**
  * ============================================================================
  * 2027.01.20(수) ~ 01.25(월) 도쿄 5박 6일 가족 여행 통합 마스터 데이터
- * - 최종 최신 정보 검증일: 2026년 12월 24일
- * - index.html (인터랙티브 지도) & guide.html (상세 경로 · 구역별 맛집 가이드) 공용
+ * - 최종 최신 정보 검증일: 2026년 12월 31일 (Day 1 도쿄역·마루노우치 최신 맛집 10곳 검증 반영)
+ * - index.html (확정 심플표) · planner.html (인터랙티브 지도) · guide.html (상세 경로·맛집 가이드) 공용
  * ============================================================================
  */
-const LAST_VERIFIED_DATE = "2026.12.24";
+const LAST_VERIFIED_DATE = "2026.12.31";
 
 const HOTEL_BASE = {
   "name": "호텔 마이스테이 프리미어 하마마쓰초",
@@ -124,7 +124,7 @@ const FOOD_CATEGORIES = [
   {
     "id": "meat",
     "label": "🥩 돈카츠·함바그·와규",
-    "pattern": "돈카츠|사사미카츠|함바그|와규|로스트비프|스테이크|규카츠|경양식|츠바메그릴|마이센|이마카츠|요시카미",
+    "pattern": "돈카츠|사사미카츠|함바그|와규|로스트비프|스테이크|규카츠|규탄|샤부샤부|경양식|츠바메그릴|마이센|이마카츠|요시카미",
     "exclude": "야키니쿠"
   },
   {
@@ -353,7 +353,7 @@ const ITINERARY_DATA = [
         "lat": 35.6812,
         "lng": 139.7671,
         "time": "19:00~20:00",
-        "desc": "도쿄역 마루노우치 붉은 벽돌 역사 야경(19:00~19:15) → 1.2km 마루노우치 나카도리 샴페인 골드 일루미네이션(19:00~19:30) → KITTE 6층 무료 옥상정원(19:45~20:00)",
+        "desc": "도쿄역 마루노우치 붉은 벽돌 역사 야경(19:00~19:15) → 1.2km 마루노우치 나카도리 샴페인 골드 일루미네이션(19:00~19:30) → KITTE 6층 무료 옥상정원(19:45~20:00) ※석식은 KITTE·마루노우치 구역 또는 다음 스텝 도쿄역 지하·야에스 구역 중 1곳 택1",
         "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=KITTE+Marunouchi+Tokyo+Station",
         "spotDetail": {
           "access": "JR 도쿄역 마루노우치 남쪽/중앙 출구 도보 1~3분 (KITTE는 마루노우치 남쪽 출구 왼편 대각선 도보 1분)",
@@ -379,13 +379,78 @@ const ITINERARY_DATA = [
             "name": "네무로 하나마루 KITTE 마루노우치점",
             "lat": 35.6798,
             "lng": 139.7649,
-            "genre": "홋카이도 회전초밥 (추천 1순위)",
+            "genre": "홋카이도 회전초밥 (추천 1순위 · 저녁 택1)",
             "budget": "1인 약 2,500 ~ 4,000엔",
             "hours": "11:00 ~ 22:00 (피크 타임 대기 발생)",
             "signature": "가리비 관자(호타테), 연어, 게살 군함, 생새우 초밥",
             "note": "KITTE 5층 위치. 도착 직후 키오스크에서 대기 번호표를 먼저 뽑고 6층 옥상정원을 둘러보면 시간 절약",
             "reviewSummary": "도쿄역 인근 가성비 최고 인기 회전초밥집. 횟감이 두툼하고 신선해 가족 만족도가 매우 높습니다.",
             "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Nemuro+Hanamaru+KITTE+Marunouchi"
+          },
+          {
+            "rank": 2,
+            "name": "규탄 스미야키 리큐 KITTE 마루노우치점 (Rikyu · 2026.12 신규 오픈)",
+            "lat": 35.6797,
+            "lng": 139.7647,
+            "genre": "센다이 숯불 규탄(우설) 정식 · 카이센동 (추천 2순위)",
+            "budget": "1인 약 1,700 ~ 2,800엔",
+            "hours": "11:00 ~ 22:00 (매일 영업 · KITTE 기준)",
+            "signature": "숯불 규탄 정식(3매 6컷 약 2,530엔), 규탄+카이센동 세트, 소꼬리탕(테일스프), 키즈 메뉴",
+            "note": "★2026년 12월 19일 KITTE 마루노우치 B1F 신규 오픈(기존 다테노 규탄 자리 대체)! 사진 메뉴판·키즈 메뉴가 있어 초5·중1 동반 가족에게 쾌적",
+            "reviewSummary": "두툼하고 쫄깃한 센다이 본고장 숯불 우설 정식을 KITTE 지하 신상 매장에서 대기 부담 적게 즐길 수 있습니다.",
+            "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Gyutan+Sumiyaki+Rikyu+KITTE+Marunouchi"
+          },
+          {
+            "rank": 3,
+            "name": "오코노미야키 키지 마루노우치점 (Okonomiyaki Kiji)",
+            "lat": 35.6788,
+            "lng": 139.7646,
+            "genre": "오사카 정통 오코노미야키 · 야키소바 (추천 3순위)",
+            "budget": "1인 약 1,300 ~ 2,200엔",
+            "hours": "평일 11:00~15:30 / 17:00~22:30 (L.O. 22:00) · 주말 11:00~22:00",
+            "signature": "부타타마(1,265엔), 모단야키(1,705엔), 믹스야키(1,980엔), 스지야키, 야키소바(1,309엔)",
+            "note": "KITTE 바로 옆 건물 '도쿄 빌딩 TOKIA' B1F(도보 1분). 19시~20시 피크엔 20~30분 대기 가능하나 회전이 빠름",
+            "reviewSummary": "오사카 우메다 전설의 오코노미야키 명점 도쿄 분점. 겉바속촉 반죽과 달콤짭짤한 소스 조합으로 가족 단위 나눠 먹기 최고입니다.",
+            "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Okonomiyaki+Kiji+Marunouchi+TOKIA"
+          },
+          {
+            "rank": 4,
+            "name": "츠루톤탄 BIS TOKYO 마루노우치점 (Tsurutontan)",
+            "lat": 35.6787,
+            "lng": 139.7648,
+            "genre": "관서풍 수타 우동 · 크림/카레 우동 (추천 4순위)",
+            "budget": "1인 약 1,300 ~ 2,200엔 (면 3옥까지 무료 증량!)",
+            "hours": "평일 11:00~22:00 / 주말 10:30~22:00 (L.O. 21:30)",
+            "signature": "명란 크림 우동, 스키야키 우동, 돈카츠 카레 우동, 대형 세숫대야 그릇 우동",
+            "note": "도쿄 빌딩 TOKIA B1F(키지 바로 옆). 다국어 메뉴 제공·테이블 넓어 4인 가족 식사에 편하며, 1옥~3옥 면 증량 무료로 가성비 탁월",
+            "reviewSummary": "세숫대야만한 그릇과 쫄깃한 관서풍 수타 면발로 유명하며, 겨울 저녁 따뜻한 국물·크림 우동으로 첫날 피로를 풀기 좋습니다.",
+            "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Tsurutontan+BIS+TOKYO+Marunouchi"
+          },
+          {
+            "rank": 5,
+            "name": "토리소바 자긴 KITTE 마루노우치점 (Torisoba Zagin)",
+            "lat": 35.6799,
+            "lng": 139.7651,
+            "genre": "토리파이탄(닭백탕) 라멘 · 오사카 백명점 (추천 5순위)",
+            "budget": "1인 약 1,000 ~ 1,600엔",
+            "hours": "평일 11:00~22:30 (L.O. 22:00) · 주말 11:00~21:30 (L.O. 21:00)",
+            "signature": "닭백탕 토리소바(바삭한 우엉 튀김 토핑), 토리 츠케멘, 가라아게·아부리 차슈동",
+            "note": "KITTE B1F 라멘 스트리트 존(구글 평점 4.6). 바로 옆에 유명 츠케멘 '마츠도 토미타 멘반'도 함께 있어 취향 따라 선택 가능",
+            "reviewSummary": "오사카 타베로그 백명점 출신의 크리미한 닭육수 라멘. 잡내 없이 부드러워 돈코츠 특유의 냄새를 꺼리는 가족도 극찬하는 명점입니다.",
+            "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Torisoba+Zagin+KITTE+Marunouchi"
+          },
+          {
+            "rank": 6,
+            "name": "히라타 보쿠죠 키와미 KITTE 마루노우치점 (Hirata Bokujo Kiwami)",
+            "lat": 35.6797,
+            "lng": 139.7652,
+            "genre": "킨카돈 돈카츠 · 샤부샤부 · 마루노우치 야경 (추천 6순위)",
+            "budget": "1인 약 2,500 ~ 4,500엔 (돈카츠 정식 2,500엔대~ / 샤부샤부 4,500엔대~)",
+            "hours": "11:00~15:00 / 17:00~22:00 (L.O. 21:00)",
+            "signature": "환상의 돼지 '킨카돈(金華豚)' 로스·히레카츠 정식, 킨카돈 다시 샤부샤부",
+            "note": "KITTE 6층(무료 옥상정원 KITTE 가든 바로 옆층!). 영어 메뉴·어린이 환영·여유로운 좌석으로 조용히 야경 보며 식사하기 좋음",
+            "reviewSummary": "야마가타 직영 목장의 최고급 킨카돈 전문점. 5층 네무로 하나마루 대기가 너무 길 때 바로 6층에서 품격 있는 돈카츠·샤부샤부로 전환하기 완벽합니다.",
+            "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Hirata+Bokujo+Kiwami+KITTE+Marunouchi"
           }
         ]
       },
@@ -395,7 +460,7 @@ const ITINERARY_DATA = [
         "lat": 35.6804,
         "lng": 139.7685,
         "time": "20:00~21:45",
-        "desc": "20:00~21:15 도쿄역 지하 1층 라멘 스트리트·그란스타 가족 저녁 식사(4인 약 7,200엔) → 21:15~21:45 JR선(6분 직통) 하마마쓰초 복귀 및 편의점 야식",
+        "desc": "20:00~21:15 도쿄역 지하 1층 라멘 스트리트·그란스타·야에스 가족 저녁 식사(4인 약 7,200엔 / ※이전 스텝 KITTE·마루노우치와 중 택1) → 21:15~21:45 JR선(6분 직통) 하마마쓰초 복귀 및 편의점 야식",
         "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Tokyo+Ramen+Street+Tokyo+Station",
         "spotDetail": {
           "access": "도쿄역 지하 1층 그란스타(Gransta) & 야에스 측 도쿄역 일번가 라멘 스트리트 (10:00~22:30)",
@@ -413,7 +478,7 @@ const ITINERARY_DATA = [
             "name": "도쿄 라멘 스트리트 (로쿠린샤 · 이카루가 등 8개 명점)",
             "lat": 35.6804,
             "lng": 139.7685,
-            "genre": "츠케멘 · 돈코츠/시오 라멘 (추천 1순위)",
+            "genre": "츠케멘 · 돈코츠/시오 라멘 (추천 1순위 · 저녁 택1)",
             "budget": "1인 약 1,200 ~ 2,000엔",
             "hours": "10:00 ~ 22:30 (매장별 상이)",
             "signature": "로쿠린샤 특제 츠케멘, 이카루가 라멘, 히루가오 시오 라멘",
@@ -433,6 +498,71 @@ const ITINERARY_DATA = [
             "note": "라멘 외에 밥·정식 메뉴를 원하는 가족 구성원이 있을 때 최적의 선택지",
             "reviewSummary": "도쿄역 지하에 넓게 펼쳐진 미식 공간으로 쾌적하고 다양한 메뉴를 한 번에 해결할 수 있습니다.",
             "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=GRANSTA+TOKYO+Tokyo+Station"
+          },
+          {
+            "rank": 3,
+            "name": "키와미야 함바그 도쿄역점 (Kiwamiya Tokyo Station)",
+            "lat": 35.6820,
+            "lng": 139.7681,
+            "genre": "흑모와규 철판 함바그 · 후쿠오카 명점 (추천 3순위)",
+            "budget": "1인 약 1,800 ~ 2,800엔 (세트 시 밥·샐러드·스프·아이스크림 리필!)",
+            "hours": "11:00 ~ 23:00 (★대기 마감 약 21:00 전후 · 2026년 번호표 발권제 운영)",
+            "signature": "규슈 흑모와규 함바그 스테이크(S/M/L) + 리필 세트(밥·샐러드·미소국·소프트아이스크림)",
+            "note": "도쿄역 그란스타 야에키타 1F(야에스 북쪽 개찰구 바로 옆). 겉만 익힌 와규 패티를 개인 철판에 한 점씩 구워 먹는 재미가 커 아이들 최애",
+            "reviewSummary": "후쿠오카 최고 인기 와규 함바그의 도쿄역 직영점. 번호표 시스템 도입으로 대기가 편리해졌고 소프트아이스크림 리필까지 가족 만족도가 압도적입니다.",
+            "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Kiwamiya+Tokyo+Station+Gransta+Yaekita"
+          },
+          {
+            "rank": 4,
+            "name": "규카츠 모토무라 토프롬 야에스점 (Gyukatsu Motomura · 2026.09 신규 오픈)",
+            "lat": 35.6813,
+            "lng": 139.7706,
+            "genre": "규카츠 (개인 돌판 구이 · 추천 4순위)",
+            "budget": "1인 약 2,000 ~ 2,900엔",
+            "hours": "11:00 ~ 22:00 (L.O. 21:30 · 예약 가능 · 전석 40석 금연)",
+            "signature": "규카츠 정식(130g / 195g / 260g) + 보리밥(1회 리필)·토로로(마)·명란·와라비모치",
+            "note": "★2026년 9월 10일 신규 오픈! 도쿄역 야에스 중앙출구 지하통로 직결 1~3분 'TOFROM YAESU TOWER' 1F (구글 평점 4.9 · TableCheck 예약 지원)",
+            "reviewSummary": "신상 랜드마크 빌딩 1층에 문을 연 쾌적한 모토무라 지점. 바삭한 규카츠를 개인 화로에 원하는 굽기로 구워 먹는 재미와 맛이 보장됩니다.",
+            "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Gyukatsu+Motomura+Tofrom+Yaesu+Tokyo"
+          },
+          {
+            "rank": 5,
+            "name": "미소카츠 야바톤 도쿄역 그란스타 야에스점 (Yabaton)",
+            "lat": 35.6799,
+            "lng": 139.7686,
+            "genre": "나고야 명물 철판 미소카츠 · 돈카츠 (추천 5순위)",
+            "budget": "1인 약 1,600 ~ 2,500엔",
+            "hours": "월~토 11:00~23:00 (L.O. 22:00) · 일/공휴일 11:00~22:00",
+            "signature": "철판 돈카츠 정식, 와라지 돈카츠(미소+일반 소스 반반), 로스·히레카츠 정식",
+            "note": "도쿄역 야에스 남쪽 출구 그란스타 야에스 B1F(구 그란루프 지하1층·개찰구 밖). 카드·스이카 결제 편리, 밤 22시까지 L.O.라 늦은 저녁도 여유",
+            "reviewSummary": "1947년 창업 나고야 대표 미소카츠 명점. 지글지글한 철판 위 달콤짭짤한 된장 소스가 밥도둑이며 반반 메뉴로 호불호 없이 즐기기 좋습니다.",
+            "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Yabaton+Tokyo+Station+Gransta+Yaesu"
+          },
+          {
+            "rank": 6,
+            "name": "츠키시마 몬자 타마토야 도쿄역점 (Tsukishima Monja Tamatoya)",
+            "lat": 35.6822,
+            "lng": 139.7683,
+            "genre": "도쿄 명물 몬자야키 · 오코노미야키 (추천 6순위)",
+            "budget": "1인 약 2,000 ~ 3,000엔",
+            "hours": "11:00 ~ 23:00 (음식 L.O. 22:00 · 매일 영업)",
+            "signature": "명란 떡 치즈 몬자야키, 해산물 5종 몬자, 오코노미야키, 철판 오징어·가리비 버터구이",
+            "note": "도쿄역 그란스타 야에키타 B1F '쿠로베이 요코초'(개찰구 밖 · 구글 평점 4.8). 영어 메뉴 구비, 직원이 철판에서 직접 구워주어 초보자도 안심",
+            "reviewSummary": "츠키시마까지 따로 이동하지 않고 도쿄역 안에서 본고장 몬자야키와 철판 요리를 즐길 수 있는 가족 체험형 인기 맛집입니다.",
+            "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Tsukishima+Monja+Tamatoya+Tokyo+Station"
+          },
+          {
+            "rank": 7,
+            "name": "니혼바시 카이센동 츠지한 니혼바시 본점 (Tsujihan)",
+            "lat": 35.6819,
+            "lng": 139.7726,
+            "genre": "제이타쿠동 (프리미엄 카이센동 · 도미 오차즈케 · 추천 7순위)",
+            "budget": "1인 약 1,400 ~ 2,800엔 (우메 1,320엔~ / 타케 1,850엔 / 마츠 2,500엔)",
+            "hours": "10:00 ~ 22:00 (연중무휴 · 재료 소진·대기에 따라 조기 마감 가능)",
+            "signature": "제이타쿠동(우메/타케/마츠/토쿠죠) + 마무리 따뜻한 도미 육수 오차즈케",
+            "note": "도쿄역 야에스 북쪽 출구 도보 약 5분. 한국어 메뉴 지원·줄 서는 동안 선주문해 회전이 빠름 (★현금 결제 전용이므로 Day 1 ATM 인출 엔화 지참!)",
+            "reviewSummary": "참치·연어알·새우 등 9종 해산물을 산처럼 쌓아 먹는 도쿄 1티어 카이센동. 남은 밥에 따뜻한 도미 육수를 부어 먹는 오차즈케 마무리가 압권입니다.",
+            "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Nihonbashi+Kaisen+Don+Tsujihan+Nihonbashi"
           }
         ],
         "returnTransit": {

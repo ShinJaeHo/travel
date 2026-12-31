@@ -631,7 +631,7 @@
         <span>🔄 <strong>일정이 틀어지거나 웨이팅이 길 때</strong> 기존 전체 사이트에서 대안·지도를 바로 확인하세요.</span>
         <div class="fallback-actions">
           <a class="fallback-pill primary" href="planner.html">🗺️ 전체 지도·대안 플래너</a>
-          <a class="fallback-pill food" href="guide.html?tab=food">🍜 42곳 맛집 가이드</a>
+          <a class="fallback-pill food" id="btnAllFoodCount" href="guide.html?tab=food">🍜 52곳 맛집 가이드</a>
           <a class="fallback-pill" href="planner.html?modal=prep">🛂 입국·ATM·스이카</a>
           <a class="fallback-pill" href="planner.html?modal=checklist">✅ 체크리스트</a>
         </div>
@@ -853,6 +853,10 @@
       renderDayTabs();
       renderPlan();
     }
+
+    const totalFoodCount = ITINERARY_DATA.reduce((acc, d) => acc + d.stops.reduce((sAcc, s) => sAcc + (s.foods ? s.foods.length : 0), 0), 0);
+    const btnAllFoodCountEl = document.getElementById('btnAllFoodCount');
+    if (btnAllFoodCountEl) btnAllFoodCountEl.textContent = `🍜 ${totalFoodCount}곳 맛집 가이드`;
 
     renderAll();
 
