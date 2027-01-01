@@ -625,7 +625,7 @@
         <span>✈️ <strong>가는편</strong> ANA NH864 (1/20 12:20 김포 T1 → 14:45 하네다 T2)</span>
         <span>✈️ <strong>오는편</strong> ANA NH867 (1/25 20:00 하네다 T2 → 22:30 김포 T1)</span>
         <span>🏨 <strong>거점</strong> 호텔 마이스테이 프리미어 하마마쓰초 (5박 연박 · JY28/MO01/A09)</span>
-        <span>💴 <strong>4인 현지 예상 합계</strong> 약 221,564엔 (2026.12.24 검증 · 성인3·초5 1명)</span>
+        <span>💴 <strong>4인 현지 예상 합계</strong> 약 229,430엔 (2027.01.01 검증 · 성인2·중1·초5 / 주술회전 완결전 포함)</span>
       </div>
       <div class="fallback-strip">
         <span>🔄 <strong>일정이 틀어지거나 웨이팅이 길 때</strong> 기존 전체 사이트에서 대안·지도를 바로 확인하세요.</span>
@@ -649,7 +649,7 @@
     </div>
   </div>
 
-  <script src="data.js?v=20261231"></script>
+  <script src="data.js?v=20270101"></script>
   <script>
     const DONE_STORAGE_KEY = 'tokyo_2027_simple_plan_done_v1';
     function loadDoneMap() {
@@ -670,6 +670,7 @@
       if (/요코스카|JO17|JO07/.test(t)) return { label: '🚆 JR 요코스카선', bg: '#0066B3', walk: false };
       if (/도카이도|우에노도쿄|JT08/.test(t)) return { label: '🚆 JR 도카이도선', bg: '#E07010', walk: false };
       if (/에노덴|EN\d+/.test(t)) return { label: '🚃 에노덴', bg: '#007B43', walk: false };
+      if (/오에도선|E20|E28/.test(t)) return { label: '🚇 도에이 오에도선', bg: '#B6007A', walk: false };
       if (/아사쿠사선|A09|A18/.test(t)) return { label: '🚇 도에이 아사쿠사선', bg: '#D93B80', walk: false };
       if (/긴자선|G19|G16/.test(t)) return { label: '🚇 긴자선', bg: '#E68400', walk: false };
       if (/야마노테|게이힌토호쿠|JY\d+|JK\d+/.test(t)) return { label: '🚆 JR 야마노테·게이힌', bg: '#65A30D', walk: false };
