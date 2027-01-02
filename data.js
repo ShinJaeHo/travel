@@ -174,6 +174,60 @@ const FOOD_CATEGORIES = [
   }
 }));
 
+const FOOD_IMAGE_RULES = [
+  { re: /그란스타\s*도쿄|미야시타\s*파크|후지사와역\s*역세권|요도바시\s*Akiba|하네다\s*공항/, img: "foodhall", caption: "도쿄 복합 식당가 · 일식 정식" },
+  { re: /카게츠도|메론빵/, img: "melonpan", caption: "아사쿠사 바삭 점보 메론빵" },
+  { re: /츠루지로|오코노미야키\s*키지/, img: "okonomiyaki", caption: "철판 오사카 정통 오코노미야키" },
+  { re: /몬자\s*타마토야/, img: "monjayaki", caption: "도쿄 츠키시마 명란·치즈 몬자야키" },
+  { re: /돈카츠\s*와코|마이센|이마카츠|돈카츠\s*야마베|히라타\s*보쿠죠/, img: "tonkatsu", caption: "바삭한 로스·안심 돈카츠 정식" },
+  { re: /히츠마부시|빈쵸|장어/, img: "hitsumabushi", caption: "비장탄 숯불 히츠마부시 장어덮밥" },
+  { re: /로스트비프\s*오노|와규덮밥/, img: "roastbeef_don", caption: "A4 흑모와규 로스트비프 덮밥" },
+  { re: /스시노미도리|네무로\s*하나마루|회전초밥|초밥|스시/, img: "sushi", caption: "도쿄 제철 니기리 스시 모둠" },
+  { re: /규탄\s*스미야키|리큐/, img: "gyutan", caption: "센다이 숯불 두툼 규탄(우설) 정식" },
+  { re: /미소카츠|야바톤/, img: "misokatsu", caption: "나고야 철판 미소카츠" },
+  { re: /규카츠|모토무라/, img: "gyukatsu", caption: "개인 돌판 화로 규카츠 정식" },
+  { re: /히키니쿠토\s*코메|키와미야/, img: "hamburg_charcoal", caption: "숯불 갓 구운 함바그 & 가마솥밥" },
+  { re: /야마모토노|요시카미|츠바메그릴|선샤인시티\s*알파\s*3F|긴자\s*식스\s*6F/, img: "hamburg_demi", caption: "수제 육즙 함바그 · 경양식 정식" },
+  { re: /야키니쿠|다이쇼엔|규카쿠|우시하치|규베에/, img: "yakiniku", caption: "흑모와규 숯불 야키니쿠" },
+  { re: /토마토멘|토마토\s*라멘/, img: "ramen_tomato", caption: "이탈리안 토마토 치즈 라멘" },
+  { re: /토리소바|자긴|토리파이탄/, img: "ramen_paitan", caption: "진한 닭백탕 토리파이탄 라멘" },
+  { re: /무기토\s*올리브|아후리|AFURI/, img: "ramen_clam", caption: "백합 조개 · 유자 시오 라멘" },
+  { re: /라멘\s*스트리트|다루마야|라멘/, img: "ramen_tsukemen", caption: "진한 츠케멘 · 돈코츠 라멘" },
+  { re: /츠루톤탄|츠루동탄|미요시\s*우동|우동/, img: "udon", caption: "수타 우동 · 명란 크림 우동" },
+  { re: /와쇼쿠\s*고젠\s*노아에|츠지한|에노시마\s*코야|우오미테이|카이센동|호로호로동/, img: "kaisendon", caption: "프리미엄 제철 해산물 카이센동" },
+  { re: /토비초/, img: "shirasudon", caption: "쇼난 가마아게 시라스동 & 튀김" },
+  { re: /마츠바라안|야부소바|소바/, img: "soba", caption: "정통 세이로 수타 소바 & 텐푸라" },
+  { re: /카레빵|지라파/, img: "currypan", caption: "모짜렐라 치즈 바삭 카레빵" },
+  { re: /캬라웨이|옥시모론|카레/, img: "curry", caption: "일본식 진한 비프·키마 카레" },
+  { re: /가마쿠라\s*차차|젤라또|말차/, img: "matcha_gelato", caption: "프리미엄 말차 젤라또" },
+  { re: /대불빵|토모야|치카라모치야|팥떡/, img: "taiyaki_daibutsu", caption: "가마쿠라 붕어빵 · 전통 팥 화과자" },
+  { re: /유메미야|당고/, img: "dango", caption: "일본 전통 4색 꼬치 당고" },
+  { re: /요리도코로|TKG/, img: "tkg_cafe", caption: "머랭 달걀덮밥(TKG) 조식 정식" },
+  { re: /크레페|카논\s*커피/, img: "crepe", caption: "하라주쿠·가마쿠라 생크림 크레페" },
+  { re: /빌즈|bills|팬케이크/, img: "pancake", caption: "폭신한 리코타 팬케이크 브런치" },
+  { re: /퍼시픽\s*드라이브인|하와이안/, img: "hawaiian", caption: "쇼난 하와이안 로코모코 · 쉬림프" },
+  { re: /타코센베|아사히\s*본점/, img: "takosenbei", caption: "에노시마 통문어 압착 타코센베" },
+  { re: /론카페|빵과\s*에스프레소/, img: "frenchtoast", caption: "겉바속촉 프렌치토스트 · 큐브 식빵" },
+  { re: /실크푸딩|푸딩/, img: "pudding", caption: "부드러운 수제 커스터드 실크푸딩" },
+  { re: /넘버슈가|캐러멜|데파치카/, img: "caramel", caption: "무첨가 수제 생캐러멜 기프트" },
+  { re: /오코노미야키/, img: "okonomiyaki", caption: "철판 오사카 정통 오코노미야키" },
+  { re: /돈카츠/, img: "tonkatsu", caption: "바삭한 로스·안심 돈카츠 정식" },
+  { re: /푸드홀|식당가/, img: "foodhall", caption: "도쿄 복합 식당가 · 일식 정식" }
+];
+
+function getFoodMenuImage(food) {
+  if (food && food.image) {
+    return { src: food.image, caption: food.imageCaption || food.genre || "대표 메뉴" };
+  }
+  const text = `${food.name || ""} ${food.genre || ""}`;
+  for (const rule of FOOD_IMAGE_RULES) {
+    if (rule.re.test(text)) {
+      return { src: `images/menu/${rule.img}.webp`, caption: rule.caption };
+    }
+  }
+  return { src: "images/menu/foodhall.webp", caption: "도쿄 추천 대표 메뉴" };
+}
+
 const CHECKLIST_ITEMS = [
   {
     "id": "chk-passport",
